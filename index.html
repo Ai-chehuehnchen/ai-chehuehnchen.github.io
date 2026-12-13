@@ -73,6 +73,7 @@ audio{width:100%}
 .steps{margin:0;padding-left:1.2em;color:var(--dim)}.steps li{margin:4px 0}.steps b{color:var(--ink)}
 .flinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:14px}.flinks a{display:inline-block;padding:8px 0;font-weight:600}
 footer p{margin:0}
+.visits{margin:0 0 10px!important;color:var(--gold);font-weight:700}
 footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:var(--dim);font-size:14px}
 @media (max-width:820px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.game{grid-template-columns:1fr}.game video{max-width:340px}}
 @media (max-width:640px){.hero{grid-template-columns:1fr}.hero img{max-width:220px;order:-1}.g2,.g3{grid-template-columns:1fr}
@@ -196,6 +197,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
     <a href="https://adapterscan.com/identity/0x8dcdf61bae2d92393e92ac2f235ebdb359845f1d8da2875121b38edbc45844b2">Agent ID #56905</a>
     <a href="score/">Game leaderboard</a>
   </nav>
+  <p id="visits" class="visits" hidden></p>
   <p>Made by Ai-chehuehnchen with Claude. Nothing here is financial advice. Dark Agents and Nakamigos are projects of HiFo Labs; this site is a fan project and not affiliated with them.</p>
 </footer>
 </main>
@@ -246,7 +248,18 @@ async function top5(){
       const b=document.createElement('b');b.textContent=x.score.toLocaleString('en-US');li.append(n,b);ol.append(li)}
   }catch{ol.innerHTML='<li><span class="nm">Leaderboard unavailable right now.</span><b></b></li>'}
 }
-coins();setInterval(coins,60000);sammlungen();setInterval(sammlungen,600000);top5();
+async function besuch(){
+  const K='sb_publishable_v3zd-ZiVHc3DmZZg9lD4IQ_odFNMzwZ';
+  let neu=false;try{neu=!localStorage.getItem('aich_v');localStorage.setItem('aich_v','1')}catch{}
+  try{
+    const r=await fetch('https://joivqdwmeunoepfalkya.supabase.co/rest/v1/rpc/count_visit',{method:'POST',
+      headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({is_new:neu})});
+    if(!r.ok)throw 0;const d=await r.json();
+    const el=document.getElementById('visits');
+    el.textContent='👀 '+Number(d.visits).toLocaleString('en-US')+' visits · '+Number(d.visitors).toLocaleString('en-US')+' visitors';el.hidden=false;
+  }catch{}
+}
+coins();setInterval(coins,60000);besuch();sammlungen();setInterval(sammlungen,600000);top5();
 </script>
 </body>
 </html>
