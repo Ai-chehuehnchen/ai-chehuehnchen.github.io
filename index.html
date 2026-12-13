@@ -38,7 +38,7 @@ li .n small{color:#bba9dd;margin-left:6px}
 li b{font:400 16px Audiowide,sans-serif;color:var(--gold)}
 li.me{background:#3a1470;outline:2px solid var(--gold)}
 .note{font-size:14px;color:#bba9dd}
-.acts{margin-top:22px;text-align:center}
+.acts{margin-top:22px;text-align:center}button.sec{background:#3a1470;color:#fff;border:2px solid #ff3cc8aa;margin:0 0 6px}#backmsg{color:var(--cyan);margin:6px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -65,7 +65,11 @@ li.me{background:#3a1470;outline:2px solid var(--gold)}
   <ol id="board"><li class="note" style="display:block">Loading…</li></ol>
   <p class="note">New scores from here appear in the game’s global leaderboard within about an hour, and scores from players signed in to claude.ai show up here the same way.</p>
 
-  <div class="acts"><a class="btn" href="https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=x">Play again</a></div>
+  <div class="acts">
+    <button id="back" class="sec" hidden>Back to the game</button>
+    <p id="backmsg" hidden>Your game is still open in the other tab. Just close this tab to keep playing.</p>
+    <a class="btn" id="play" href="https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=x">Play Escape the FUD</a>
+  </div>
 </main>
 <script>
 const SB_URL='https://joivqdwmeunoepfalkya.supabase.co';   // Supabase project URL, e.g. https://xxxx.supabase.co
@@ -84,7 +88,9 @@ if(valid){
   $('form').hidden=false;$('vs').textContent=run.score.toLocaleString('en-US');$('vl').textContent=run.level;$('va').textContent='#'+run.agent;$('vr').textContent=run.rescued;
   $('name').value=(p.get('n')||'').trim().slice(0,16);
   if(mine){$('send').disabled=true;msg('This score is already on the leaderboard.','ok')}
+  $('back').hidden=false;$('play').hidden=true;
 }else $('nodata').hidden=false;
+$('back').onclick=()=>{try{window.close()}catch(_){};setTimeout(()=>{$('backmsg').hidden=false},400)};
 
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
 $('send').onclick=async()=>{
