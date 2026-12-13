@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dark Agents: Escape the FUD – Global leaderboard</title>
+<meta name="description" content="Global leaderboard of Dark Agents: Escape the FUD. Add your score.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--pink:#ff3cc8;--cyan:#28f0ff;--gold:#ffd24a;--bg:#0b0119}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#2a0b52,var(--bg) 70%);color:#eee;font:16px/1.5 "Exo 2",system-ui,sans-serif;display:flex;justify-content:center;padding:24px 14px}
+main{width:100%;max-width:560px}
+h1{font:400 clamp(26px,7vw,40px)/1.1 Audiowide,sans-serif;margin:0 0 4px;color:#fff;text-shadow:0 0 18px var(--pink)}
+h2{font:400 20px Audiowide,sans-serif;margin:28px 0 10px;color:var(--cyan)}
+.sub{margin:0 0 20px;color:#bba9dd}
+.card{background:#170630cc;border:2px solid #ff3cc866;border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.stats div{background:#0b0119;border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+.stats span{display:block;font-size:12px;color:#bba9dd;text-transform:uppercase;letter-spacing:.06em}
+.stats b{font:400 clamp(14px,4.4vw,20px) Audiowide,sans-serif;color:var(--gold);white-space:nowrap}
+label{display:block;font-size:14px;color:#bba9dd;margin-bottom:4px}
+input{width:100%;font:600 18px "Exo 2",sans-serif;color:#fff;background:#0b0119;border:2px solid #6b3fb0;border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button,a.btn{font:700 17px "Exo 2",sans-serif;color:#0b0119;background:var(--gold);border:0;border-radius:12px;min-height:48px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button{width:100%;margin-top:14px}
+button:disabled{opacity:.5;cursor:default}
+a.btn{background:#3a1470;color:#fff;border:2px solid #ff3cc8aa}
+button:focus-visible,a.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#msg{min-height:1.5em;margin:10px 0 0}
+#msg.ok{color:var(--cyan)}#msg.err{color:#ff7a9a}
+ol{list-style:none;margin:0;padding:0;counter-reset:r}
+li{counter-increment:r;display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:baseline;padding:7px 10px;border-radius:8px}
+li:nth-child(odd){background:#170630aa}
+li::before{content:counter(r) ".";color:#bba9dd;text-align:right}
+li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .n small{color:#bba9dd;margin-left:6px}
+li b{font:400 16px Audiowide,sans-serif;color:var(--gold)}
+li.me{background:#3a1470;outline:2px solid var(--gold)}
+.note{font-size:14px;color:#bba9dd}
+.acts{margin-top:22px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Escape the FUD</h1>
+  <p class="sub">Dark Agents · global leaderboard</p>
+
+  <section class="card" id="form" hidden>
+    <div class="stats">
+      <div><span>Score</span><b id="vs"></b></div>
+      <div><span>Level</span><b id="vl"></b></div>
+      <div><span>Agent</span><b id="va"></b></div>
+      <div><span>Rescued</span><b id="vr"></b></div>
+    </div>
+    <label for="name">Your name on the leaderboard</label>
+    <input id="name" type="text" maxlength="16" autocomplete="nickname" enterkeyhint="send">
+    <button id="send">Add to leaderboard</button>
+    <p id="msg" aria-live="polite"></p>
+  </section>
+  <p class="note" id="nodata" hidden>Play a game first, then tap “Add score to global leaderboard” at the end of the game.</p>
+
+  <h2>Top 30</h2>
+  <ol id="board"><li class="note" style="display:block">Loading…</li></ol>
+  <p class="note">New scores from here appear in the game’s global leaderboard within about an hour, and scores from players signed in to claude.ai show up here the same way.</p>
+
+  <div class="acts"><a class="btn" href="https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=x">Play again</a></div>
+</main>
+<script>
+const SB_URL='https://joivqdwmeunoepfalkya.supabase.co';   // Supabase project URL, e.g. https://xxxx.supabase.co
+const SB_KEY='sb_publishable_v3zd-ZiVHc3DmZZg9lD4IQ_odFNMzwZ';   // Supabase publishable (anon) key – public by design, can only add and read scores
+const $=id=>document.getElementById(id);
+const hdr=()=>{const h={apikey:SB_KEY};if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;return h};
+const p=new URLSearchParams(location.hash.slice(1));
+const int=(k,lo,hi)=>{const v=Number(p.get(k));return Number.isInteger(v)&&v>=lo&&v<=hi?v:null};
+const run={run_id:p.get('id')||'',agent:int('a',1,7777),score:int('s',1,1e7),level:int('l',1,999),rescued:int('r',0,999)??0,t:Number(p.get('t'))};
+const valid=/^[A-Za-z0-9]{12}$/.test(run.run_id)&&run.agent&&run.score&&run.level&&Number.isFinite(run.t);
+const sentKey='sent_'+run.run_id;let mine=localStorage.getItem(sentKey)?run.run_id:null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function msg(t,c){$('msg').textContent=t;$('msg').className=c||''}
+
+if(valid){
+  $('form').hidden=false;$('vs').textContent=run.score.toLocaleString('en-US');$('vl').textContent=run.level;$('va').textContent='#'+run.agent;$('vr').textContent=run.rescued;
+  $('name').value=(p.get('n')||'').trim().slice(0,16);
+  if(mine){$('send').disabled=true;msg('This score is already on the leaderboard.','ok')}
+}else $('nodata').hidden=false;
+
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('send').onclick=async()=>{
+  const name=$('name').value.trim().slice(0,16)||'Anonymous';
+  if(!SB_URL){msg('The leaderboard is not set up yet. Please try again later.','err');return}
+  $('send').disabled=true;msg('Sending…');
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({run_id:run.run_id,name,agent:run.agent,score:run.score,level:run.level,rescued:run.rescued,played_at:new Date(run.t).toISOString()})});
+    if(r.ok||r.status===409){localStorage.setItem(sentKey,'1');mine=run.run_id;msg(r.ok?'Done! Your score is on the leaderboard.':'This score is already on the leaderboard.','ok');load()}
+    else{$('send').disabled=false;msg('That didn’t work ('+r.status+'). Please try again.','err')}
+  }catch(_){$('send').disabled=false;msg('No connection. Please try again.','err')}
+};
+
+async function load(){
+  const ol=$('board');
+  if(!SB_URL){ol.innerHTML='<li class="note" style="display:block">The leaderboard is not set up yet.</li>';return}
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/scores?select=run_id,name,agent,score,level&order=score.desc,id.asc&limit=30',{headers:hdr()});
+    if(!r.ok)throw 0;const rows=await r.json();
+    ol.innerHTML=rows.length?rows.map(x=>`<li${x.run_id===mine?' class="me"':''}><span class="n">${esc(x.name)}<small>#${x.agent} · L${x.level}</small></span><b>${Number(x.score).toLocaleString('en-US')}</b></li>`).join('')
+      :'<li class="note" style="display:block">No scores yet. Be the first!</li>';
+  }catch(_){ol.innerHTML='<li class="note" style="display:block">The leaderboard can’t be reached right now.</li>'}
+}
+load();
+</script>
+</body>
+</html>
