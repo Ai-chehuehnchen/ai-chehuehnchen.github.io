@@ -78,13 +78,14 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 .chk form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .chk input[type=number]{width:150px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid #ff3cc8aa;background:#0b0119;color:#fff;font:700 18px "Exo 2",sans-serif}
 .chk label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.chk .snd{color:var(--dim);font-size:15px;display:flex;gap:8px;align-items:center;cursor:pointer;min-height:46px}
-.chk .snd input{width:20px;height:20px;accent-color:var(--gold)}
 .res{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
 .res .pic{position:relative;border-radius:18px;border:3px solid #ffffff22;overflow:hidden;background:#000;aspect-ratio:1}
 .res .pic img{width:100%;height:100%;object-fit:cover;display:block}
-.res.gold .pic{border-color:var(--gold);box-shadow:0 0 0 3px #ffd24a55,0 0 34px #ffd24acc;animation:glow 1.6s ease-in-out 3}
-@keyframes glow{50%{box-shadow:0 0 0 6px #ffd24a88,0 0 60px #ffd24a}}
+.res.gold .pic{border:4px solid transparent;
+  background:linear-gradient(#000,#000) padding-box,linear-gradient(115deg,#8a6200 0%,#ffd24a 20%,#fff7d1 30%,#ffd24a 40%,#a87800 55%,#ffd24a 75%,#fff7d1 85%,#8a6200 100%) border-box;
+  background-size:100% 100%,200% 100%;background-repeat:no-repeat,repeat;animation:goldglanz 4s linear infinite,goldglut 2.4s ease-in-out infinite alternate}
+@keyframes goldglanz{from{background-position:0 0,0% 0}to{background-position:0 0,200% 0}}
+@keyframes goldglut{from{box-shadow:0 0 10px #ffd24a44,0 0 22px #ffb00033}to{box-shadow:0 0 22px #ffd24acc,0 0 64px #ffd24a88}}
 .res h3{font-size:24px;color:#fff;margin-bottom:8px}
 .badge{display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#ffd24a,#ffb000);color:#0b0119;font-weight:800}
 .badge a{color:#0b0119}
@@ -150,7 +151,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 
 <section id="checker" aria-labelledby="h-checker" class="chk">
   <h2 id="h-checker">Agent Checker</h2>
-  <p class="lead">Enter a Dark Agent number and see its picture, traits, last sale, owner, and whether it holds an agent ID (ERC-8004) through the Agent Adapter. Agents with an ID get the gold frame, plus everything known about them: name, self-description, links, stars, reviews and projects.</p>
+  <p class="lead">Enter a Dark Agent number and see its picture, traits, last sale, owner, and whether it holds an agent ID (ERC-8004) through the Agent Adapter. Agents with an ID get a shining gold frame, plus everything known about them: name, self-description, links, stars, reviews and projects.</p>
   <div class="card">
     <form id="chk-form">
       <label class="sr" for="chk-id">Dark Agent number (1 to 7777)</label>
@@ -158,7 +159,6 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
       <button class="btn" type="submit">Check</button>
       <button class="btn alt" type="button" id="chk-rnd">Random</button>
       <button class="btn alt" type="button" id="chk-id-only">Random with ID</button>
-      <label class="snd"><input type="checkbox" id="chk-snd" checked> Sound</label>
     </form>
     <p class="msg" id="chk-msg" aria-live="polite">Try #7725, that’s me.</p>
     <div class="res" id="chk-res" hidden>
@@ -365,14 +365,6 @@ async function besitzer(id){
     body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:DA,data},'latest']})});
   const d=await r.json();if(!d.result||d.result.length<66)throw 0;return '0x'+d.result.slice(-40);
 }
-function chime(){
-  if(!document.getElementById('chk-snd').checked)return;
-  try{const A=new (window.AudioContext||window.webkitAudioContext)();const t=A.currentTime;
-    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;
-      g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+1.2);
-      o.connect(g).connect(A.destination);o.start(t+i*.09);o.stop(t+i*.09+1.3)});
-    setTimeout(()=>A.close(),2000)}catch{}
-}
 function zeile(dl,k,v,klein){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');
   if(v instanceof Node)dd.append(v);else dd.textContent=v;if(klein){const s=document.createElement('small');s.textContent=' '+klein;dd.append(s)}dl.append(dt,dd)}
 async function check(id){
@@ -398,7 +390,7 @@ async function check(id){
     b.append('🪪 Verified agent: ',a,' (ERC-8004, bound through the Agent Adapter)');zeile(dl,'Agent ID','#'+ag)}
   else zeile(dl,'Agent ID','none yet');
   const os=document.createElement('a');os.href='https://opensea.io/assets/ethereum/'+DA+'/'+id;os.textContent='View on OpenSea';zeile(dl,'Market',os);
-  res.classList.remove('gold');void res.offsetWidth;if(ag){res.classList.add('gold');chime()}
+  res.classList.remove('gold');void res.offsetWidth;if(ag)res.classList.add('gold')
   zeigeRefs(id,ag);res.hidden=false;msg.textContent=ag?'Dark Agent #'+id+' has an agent ID!':'';
   document.getElementById('chk-note').textContent='Picture, traits and sales from OpenSea, agent IDs refreshed every hour, references from Adapterscan (last '+new Date(live.stand).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Owner read live from Ethereum.';
   history.replaceState(null,'','#agent='+id);
