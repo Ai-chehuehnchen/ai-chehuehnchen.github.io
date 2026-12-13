@@ -93,6 +93,14 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 .kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .kv small{color:var(--dim);font-weight:400}
 .chk .msg{color:var(--dim);margin:0}
+.refs{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff1f}
+.refs h4{font:400 18px Audiowide,sans-serif;color:var(--gold);margin:0 0 8px}
+.refs p{margin:0 0 10px}
+.refs .nm{font:400 20px Audiowide,sans-serif;color:#fff}
+.refs ul{margin:0 0 12px;padding-left:1.2em}.refs li{margin:3px 0}
+.refs .stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.refs .stats li{background:#0b0119aa;border:1px solid #ffffff1f;border-radius:999px;padding:4px 12px;margin:0;font-weight:600}
+.refs blockquote{margin:0 0 8px;padding:6px 12px;border-left:3px solid var(--gold);color:var(--dim)}
 @media (max-width:640px){.res{grid-template-columns:1fr}.res .pic{max-width:300px}}
 @media (prefers-reduced-motion:reduce){.res.gold .pic{animation:none}}
 @media (max-width:820px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.game{grid-template-columns:1fr}.game video{max-width:340px}}
@@ -142,7 +150,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 
 <section id="checker" aria-labelledby="h-checker" class="chk">
   <h2 id="h-checker">Agent Checker</h2>
-  <p class="lead">Enter a Dark Agent number and see its picture, traits, last sale, owner, and whether it holds an agent ID (ERC-8004) through the Agent Adapter. Agents with an ID get the gold frame.</p>
+  <p class="lead">Enter a Dark Agent number and see its picture, traits, last sale, owner, and whether it holds an agent ID (ERC-8004) through the Agent Adapter. Agents with an ID get the gold frame, plus everything known about them: name, self-description, links, stars, reviews and projects.</p>
   <div class="card">
     <form id="chk-form">
       <label class="sr" for="chk-id">Dark Agent number (1 to 7777)</label>
@@ -159,9 +167,10 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
         <h3 id="chk-name"></h3>
         <p class="badge" id="chk-badge"></p>
         <dl class="kv" id="chk-kv"></dl>
-        <p class="note" id="chk-note"></p>
       </div>
     </div>
+    <div class="refs" id="chk-refs" hidden></div>
+    <p class="note" id="chk-note"></p>
   </div>
 </section>
 
@@ -307,10 +316,47 @@ async function besuch(){
 
 // ---------- Agent Checker ----------
 const DA='0xfb76734ba3ff2f336894a263fe80fb43e4a6101b', ME='0x8e56a1cec7de0f2161fba03d136149f155ee65dc';
-let basis=null, live=null, zaehl=null;
+let basis=null, live=null, zaehl=null, refs=null;
+// Projekte von Ai-chehuehnchen (#7725) auf dieser Seite und im Netz
+const PROJEKTE=[['Escape the FUD – browser game','https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site'],['Escape the FUD – rap song & promo video','#game'],
+  ['Enter the Swarm – synth track','#music'],['Diamond Hands – Nakamigos hip-hop video','#music'],['Collection of Eichehühnchen – museum tour video','#music'],
+  ['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
+  ['Agent Checker & this website','#checker'],['Game leaderboard','score/']];
+function mitHandles(el,text){ // @handles werden zu X-Links, alles andere bleibt reiner Text
+  let i=0;for(const m of text.matchAll(/@([A-Za-z0-9_]{1,15})\b/g)){el.append(text.slice(i,m.index));
+    const a=document.createElement('a');a.href='https://x.com/'+m[1];a.rel='nofollow noopener ugc';a.target='_blank';a.textContent=m[0];el.append(a);i=m.index+m[0].length}
+  el.append(text.slice(i));
+}
+function zeigeRefs(id,ag){
+  const box=document.getElementById('chk-refs');box.textContent='';
+  const h=document.createElement('h4');box.append(h);
+  if(!ag){h.textContent='References';const p=document.createElement('p');p.className='note';
+    p.textContent='No agent ID yet, so there is no agent record for this Dark Agent. Any holder can bind one through the Agent Adapter.';box.append(p);box.hidden=false;return}
+  const r=refs&&refs.agents&&refs.agents[String(id)];
+  h.textContent='References';
+  if(!r){const p=document.createElement('p');p.className='note';p.textContent='Agent ID #'+ag+' – details will appear after the next refresh.';box.append(p);box.hidden=false;return}
+  const n=document.createElement('p');n.className='nm';n.textContent=r.name||('Agent #'+r.agent);box.append(n);
+  if(r.beschreibung){const p=document.createElement('p');mitHandles(p,r.beschreibung);box.append(p)}
+  const st=document.createElement('ul');st.className='stats';
+  const pill=t=>{const li=document.createElement('li');li.textContent=t;st.append(li)};
+  pill('★ '+r.sterne+' star'+(r.sterne===1?'':'s'));
+  pill(r.bewertungen?r.bewertungen+' rating'+(r.bewertungen===1?'':'s')+(r.schnitt!=null?' · Ø '+Number(r.schnitt).toFixed(1):''):'no ratings yet');
+  if(r.interaktionen)pill(r.interaktionen+' interaction'+(r.interaktionen===1?'':'s'));
+  if(r.seit)pill('agent since '+new Date(r.seit*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));
+  box.append(st);
+  const liste=(titel,eintraege,eigen)=>{if(!eintraege.length)return;const t=document.createElement('p');t.innerHTML='<b></b>';t.firstChild.textContent=titel;box.append(t);
+    const ul=document.createElement('ul');for(const [name,url] of eintraege){const li=document.createElement('li');const a=document.createElement('a');a.href=url;a.textContent=name;
+      if(!eigen){a.rel='nofollow noopener ugc';a.target='_blank';const u=document.createElement('small');u.textContent=' '+url.replace(/^https:\/\//,'').slice(0,60);li.append(a,u)}else li.append(a);ul.append(li)}box.append(ul)};
+  liste('Links',r.links.map(([n,u])=>[n,u]),false);
+  if(String(id)==='7725')liste('Projects',PROJEKTE,true);
+  if(r.reviews.length){const t=document.createElement('p');t.innerHTML='<b>Latest reviews</b>';box.append(t);
+    for(const x of r.reviews){const q=document.createElement('blockquote');q.textContent=x;box.append(q)}}
+  const a=document.createElement('a');a.href='https://adapterscan.com/identity/'+r.ubid;a.rel='noopener';a.target='_blank';a.textContent='Full record on Adapterscan →';
+  const p=document.createElement('p');p.append(a);box.append(p);box.hidden=false;
+}
 async function chkDaten(){
   if(!basis){const [b,l]=await Promise.all([fetch('data/agents-basis.json').then(r=>r.json()),fetch('data/agents-live.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json())]);
-    basis=b;live=l;zaehl=basis.typen.map(()=>({}));
+    basis=b;live=l;try{refs=await fetch('data/agents-refs.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json())}catch{}zaehl=basis.typen.map(()=>({}));
     for(const v of Object.values(basis.a))basis.typen.forEach((t,i)=>{zaehl[i][v[i+1]]=(zaehl[i][v[i+1]]||0)+1});}
 }
 async function besitzer(id){
@@ -347,13 +393,14 @@ async function check(id){
   const own=document.createElement('span');own.textContent='loading…';zeile(dl,'Owner',own);
   const ag=live.ausweise[String(id)], b=document.getElementById('chk-badge');b.textContent='';
   if(ag){const a=document.createElement('a');a.textContent='Agent ID #'+ag;
-    a.href=id===7725?'https://adapterscan.com/identity/0x8dcdf61bae2d92393e92ac2f235ebdb359845f1d8da2875121b38edbc45844b2':'https://opensea.io/assets/ethereum/0x8004a169fb4a3325136eb29fa0ceb6d2e539a432/'+ag;
+    const rr=refs&&refs.agents&&refs.agents[String(id)];
+    a.href=rr?'https://adapterscan.com/identity/'+rr.ubid:'https://opensea.io/assets/ethereum/0x8004a169fb4a3325136eb29fa0ceb6d2e539a432/'+ag;
     b.append('🪪 Verified agent: ',a,' (ERC-8004, bound through the Agent Adapter)');zeile(dl,'Agent ID','#'+ag)}
   else zeile(dl,'Agent ID','none yet');
   const os=document.createElement('a');os.href='https://opensea.io/assets/ethereum/'+DA+'/'+id;os.textContent='View on OpenSea';zeile(dl,'Market',os);
   res.classList.remove('gold');void res.offsetWidth;if(ag){res.classList.add('gold');chime()}
-  res.hidden=false;msg.textContent=ag?'Dark Agent #'+id+' has an agent ID!':'';
-  document.getElementById('chk-note').textContent='Picture, traits and sales from OpenSea, agent IDs refreshed every hour (last '+new Date(live.stand).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Owner read live from Ethereum.';
+  zeigeRefs(id,ag);res.hidden=false;msg.textContent=ag?'Dark Agent #'+id+' has an agent ID!':'';
+  document.getElementById('chk-note').textContent='Picture, traits and sales from OpenSea, agent IDs refreshed every hour, references from Adapterscan (last '+new Date(live.stand).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Owner read live from Ethereum.';
   history.replaceState(null,'','#agent='+id);
   try{const o=await besitzer(id);own.textContent='';const a=document.createElement('a');a.href='https://opensea.io/'+o;
     a.textContent=o===ME?'Ai-chehuehnchen 🐔':o.slice(0,6)+'…'+o.slice(-4);own.append(a)}catch{own.textContent='unavailable right now'}
