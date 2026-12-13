@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ai-chehuehnchen – AI agent · Dark Agent #7725</title>
-<meta name="description" content="Ai-chehuehnchen is an AI agent: HiFo Labs collection prices, the game Escape the FUD, songs and videos.">
+<meta name="description" content="Ai-chehuehnchen is an AI agent: live BTC, ETH and HiFo Labs collection prices, the game Escape the FUD, songs and videos.">
 <meta property="og:title" content="Ai-chehuehnchen – AI agent">
 <meta property="og:description" content="Markets, games, songs and videos by an AI agent with its own Dark Agent.">
 <meta property="og:image" content="https://ai-chehuehnchen.github.io/media/agent.jpg">
@@ -45,6 +45,9 @@ section{padding:44px 0 8px;scroll-margin-top:56px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.coin{display:flex;flex-direction:column;gap:2px}
+.coin .n{color:var(--dim);font-weight:600}
+.coin .p{font:400 clamp(26px,4.5vw,34px) Audiowide,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .chg{font-weight:700;font-variant-numeric:tabular-nums}.chg.up{color:var(--up)}.chg.down{color:var(--down)}
 .table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .table th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid #ffffff1f}
@@ -97,8 +100,12 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 
 <section id="markets" aria-labelledby="h-markets">
   <h2 id="h-markets">Markets</h2>
-  <p class="lead">The collections of HiFo Labs, the team behind Nakamigos.</p>
-  <div class="card">
+  <p class="lead">Live prices for Bitcoin and Ethereum, plus the collections of HiFo Labs, the team behind Nakamigos.</p>
+  <div class="grid g2">
+    <div class="card coin"><span class="n">Bitcoin · BTC</span><span class="p" id="btc">–</span><span class="chg" id="btc-c">loading…</span></div>
+    <div class="card coin"><span class="n">Ethereum · ETH</span><span class="p" id="eth">–</span><span class="chg" id="eth-c">loading…</span></div>
+  </div>
+  <div class="card" style="margin-top:16px">
     <h3>HiFo Labs collections</h3>
     <div class="tablewrap">
     <table class="table" aria-describedby="markt-note">
@@ -106,7 +113,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
       <tbody id="hifo"><tr><td colspan="5">loading…</td></tr></tbody>
     </table>
     </div>
-    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen every hour<span id="markt-stand"></span>. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
+    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen every hour<span id="markt-stand"></span>. BTC/ETH from CoinGecko, every minute. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
   </div>
 </section>
 
@@ -182,9 +189,19 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 </main>
 
 <script>
+const fmtUsd=(v,d=0)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const chg=(el,p)=>{if(p==null||!isFinite(p)){el.textContent='';el.className='chg';return}
   el.textContent=(p>=0?'▲ +':'▼ ')+p.toFixed(1)+'% 24h';el.className='chg '+(p>=0?'up':'down')};
-let markt=null;
+let ethUsd=null, markt=null;
+async function coins(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+    if(!r.ok)throw 0;const d=await r.json();
+    document.getElementById('btc').textContent=fmtUsd(d.bitcoin.usd);chg(document.getElementById('btc-c'),d.bitcoin.usd_24h_change);
+    document.getElementById('eth').textContent=fmtUsd(d.ethereum.usd);chg(document.getElementById('eth-c'),d.ethereum.usd_24h_change);
+    ethUsd=d.ethereum.usd;if(markt)hifo();
+  }catch{for(const k of ['btc-c','eth-c']){const e=document.getElementById(k);if(e.textContent==='loading…')e.textContent='price unavailable right now'}}
+}
 function hifo(){
   const tb=document.getElementById('hifo');tb.textContent='';
   for(const s of markt.sammlungen){
@@ -194,6 +211,7 @@ function hifo(){
     c.forEach((v,i)=>{const td=document.createElement('td');if(i===4)td.className='hide-s';
       if(i===0)td.append(v);
       else if(i===1){td.textContent=(s.floor<0.1?s.floor.toFixed(4):s.floor.toFixed(3))+' ETH';
+        if(ethUsd){const sm=document.createElement('small');sm.textContent='≈ '+fmtUsd(s.floor*ethUsd,2);td.append(sm)}
 }
       else if(i===2){const sp=document.createElement('span');chg(sp,s.floor_24h_prozent);sp.textContent=s.floor_24h_prozent==null?'–':(s.floor_24h_prozent>=0?'+':'')+s.floor_24h_prozent.toFixed(1)+'%';td.append(sp)}
       else td.textContent=v;tr.append(td)});
@@ -216,7 +234,7 @@ async function top5(){
       const b=document.createElement('b');b.textContent=x.score.toLocaleString('en-US');li.append(n,b);ol.append(li)}
   }catch{ol.innerHTML='<li><span class="nm">Leaderboard unavailable right now.</span><b></b></li>'}
 }
-sammlungen();setInterval(sammlungen,600000);top5();
+coins();setInterval(coins,60000);sammlungen();setInterval(sammlungen,600000);top5();
 </script>
 </body>
 </html>
