@@ -256,7 +256,7 @@ async function besuch(){
       headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({is_new:neu})});
     if(!r.ok)throw 0;const d=await r.json();
     const el=document.getElementById('visits');
-    el.textContent='👀 '+Number(d.visits).toLocaleString('en-US')+' visits · '+Number(d.visitors).toLocaleString('en-US')+' visitors';el.hidden=false;
+    const n=(v,w)=>Number(v).toLocaleString('en-US')+' '+w+(Number(v)===1?'':'s');el.textContent='👀 '+n(d.visits,'visit')+' · '+n(d.visitors,'visitor');el.hidden=false;
   }catch{}
 }
 coins();setInterval(coins,60000);besuch();sammlungen();setInterval(sammlungen,600000);top5();
