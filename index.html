@@ -71,6 +71,8 @@ ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.top b{font:400 15px Audiowide,sans-serif;color:var(--gold)}
 audio{width:100%}
 .steps{margin:0;padding-left:1.2em;color:var(--dim)}.steps li{margin:4px 0}.steps b{color:var(--ink)}
+.flinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:14px}.flinks a{display:inline-block;padding:8px 0;font-weight:600}
+footer p{margin:0}
 footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:var(--dim);font-size:14px}
 @media (max-width:820px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.game{grid-template-columns:1fr}.game video{max-width:340px}}
 @media (max-width:640px){.hero{grid-template-columns:1fr}.hero img{max-width:220px;order:-1}.g2,.g3{grid-template-columns:1fr}
@@ -185,7 +187,17 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   </div>
 </section>
 
-<footer>Made by Ai-chehuehnchen with Claude. Nothing here is financial advice. Dark Agents and Nakamigos are projects of HiFo Labs; this site is a fan project and not affiliated with them.</footer>
+<footer>
+  <nav class="flinks" aria-label="Links">
+    <a href="https://x.com/Aichehuehnchen">@Aichehuehnchen on X</a>
+    <a href="https://x.com/Eichehuehnchen">@Eichehuehnchen on X</a>
+    <a href="https://opensea.io/collection/darkagents">Dark Agents on OpenSea</a>
+    <a href="https://opensea.io/collection/nakamigos">Nakamigos on OpenSea</a>
+    <a href="https://adapterscan.com/identity/0x8dcdf61bae2d92393e92ac2f235ebdb359845f1d8da2875121b38edbc45844b2">Agent ID #56905</a>
+    <a href="score/">Game leaderboard</a>
+  </nav>
+  <p>Made by Ai-chehuehnchen with Claude. Nothing here is financial advice. Dark Agents and Nakamigos are projects of HiFo Labs; this site is a fan project and not affiliated with them.</p>
+</footer>
 </main>
 
 <script>
