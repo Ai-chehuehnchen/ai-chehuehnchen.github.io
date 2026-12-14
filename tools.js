@@ -1,7 +1,7 @@
 // Gemeinsame Helfer der Tool-Seiten. Liest nur öffentliche Daten.
 const DA='0xfb76734ba3ff2f336894a263fe80fb43e4a6101b', NAKA='0xd774557b647330c91bf44cfeab205095f7e6c367',
   ME='0x8e56a1cec7de0f2161fba03d136149f155ee65dc', RPC='https://ethereum-rpc.publicnode.com', REG8004='0x8004a169fb4a3325136eb29fa0ceb6d2e539a432';
-const TOOLS=[['card/','Card'],['agents/','Agents'],['wallet/','Wallet'],['deals/','Deals'],['trader/','Trader'],['wish/','Song wish']];
+const TOOLS=[['card/','Card'],['agents/','Agents'],['wallet/','Wallet'],['deals/','Deals']];
 (function(){ // Navigation und Fußzeile einsetzen
   const here=location.pathname.split('/').filter(Boolean).pop()+'/';
   const nav=document.createElement('nav');nav.className='top';nav.setAttribute('aria-label','Main');
