@@ -62,7 +62,10 @@ const pz=x=>(x>0?'+':'')+x.toFixed(0)+'%';
       for(const [k,v] of [['Floor',eth(n.floor)],['Rare traits near floor',n.deals.length]])document.getElementById('nk-stats').append(el('div',{class:'stat'},el('span',{textContent:k}),el('b',{textContent:String(v)})));
       const tb=document.getElementById('nk-t');
       for(const x of n.deals){const link=x.id?el('a',{href:'https://opensea.io/assets/ethereum/'+n.vertrag+'/'+x.id,target:'_blank',rel:'noopener',textContent:'#'+x.id+' ↗'}):el('span',{class:'note',textContent:'–'});
-        tb.append(el('tr',{},el('td',{},el('b',{textContent:x.wert}),el('small',{textContent:x.merkmal})),el('td',{class:'hide-s'},x.anzahl.toLocaleString('en-US'),el('small',{textContent:x.anteil+'%'})),
+        const nm=el('span',{},el('b',{textContent:x.wert}),el('small',{textContent:x.merkmal}));
+        const zelle=x.bild&&/^https:\/\/i2c\.seadn\.io\//.test(x.bild)?el(x.id?'a':'span',{class:'thumb',style:'font-weight:400',...(x.id?{href:'https://opensea.io/assets/ethereum/'+n.vertrag+'/'+x.id,target:'_blank',rel:'noopener'}:{})},
+          el('img',{src:x.bild+'?w=96',alt:'Nakamigos #'+x.id+' with '+x.merkmal+' '+x.wert,loading:'lazy',width:72,height:72,style:'width:72px;height:72px'}),nm):nm;
+        tb.append(el('tr',{},el('td',{},zelle),el('td',{class:'hide-s'},x.anzahl.toLocaleString('en-US'),el('small',{textContent:x.anteil+'%'})),
           el('td',{},eth(x.preis),u(x.preis)),el('td',{class:x.aufschlag_floor<=25?'up':''},pz(x.aufschlag_floor)),el('td',{},link)))}
       if(!n.deals.length)tb.append(el('tr',{},el('td',{colSpan:5,textContent:'Nothing right now.'})));
       document.getElementById('s-nk').hidden=false}
