@@ -103,12 +103,14 @@ audio{width:100%}
 .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#0b0119;font:700 17px "Exo 2",sans-serif;padding:8px 14px;border-radius:14px;white-space:nowrap;box-shadow:0 6px 24px #0008}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 .hub{padding-top:28px}
-.aotd{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:16px}
-.aotd .pic{display:block;border-radius:16px;overflow:hidden;border:3px solid #ffffff22;aspect-ratio:1;background:#000}
-.aotd.gold .pic{border-color:var(--gold);box-shadow:0 0 24px #ffd24a66}
-.aotd .pic img{width:100%;height:100%;object-fit:cover;display:block}
-.aotd h3{font-size:26px;color:#fff;margin:2px 0 4px}
-.aotd p{margin:0 0 14px;color:var(--dim)}
+.quote{position:relative;margin:18px 0 0;padding:18px 56px 18px 22px;border-radius:18px;background:linear-gradient(90deg,#2b0d52cc,#170630cc);border:1px solid var(--line);border-left:4px solid var(--cyan);min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.quote blockquote{margin:0;font:400 clamp(17px,2.4vw,21px)/1.4 Audiowide,sans-serif;color:#fff}
+.quote blockquote::before{content:"“";color:var(--pink)}.quote blockquote::after{content:"”";color:var(--pink)}
+.quote figcaption{margin-top:6px;color:var(--gold);font-weight:700}
+.quote.fade blockquote,.quote.fade figcaption{opacity:0}
+.quote blockquote,.quote figcaption{transition:opacity .4s}
+.q-next{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid #ffffff33;background:#0b0119aa;color:#fff;font-size:20px;cursor:pointer}
+.q-next:hover{border-color:var(--cyan)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
@@ -128,10 +130,8 @@ audio{width:100%}
 .boom i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
 @media (max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.playlist{grid-template-columns:1fr}}
-@media (max-width:640px){.aotd{grid-template-columns:110px minmax(0,1fr);gap:14px}.aotd h3{font-size:21px}.aotd .btns .btn{min-height:42px;padding:8px 12px;font-size:15px}
-  .tile{padding:14px}.tile .ico{font-size:28px}.tile b{font-size:16px}.tile span:last-child{font-size:14px}}
-@media (max-width:340px){.aotd{grid-template-columns:1fr}.aotd .pic{max-width:180px}}
-@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}.egg.wiggle img{animation:none}}
+@media (max-width:640px){.tile{padding:14px}.tile .ico{font-size:28px}.tile b{font-size:16px}.tile span:last-child{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.quote blockquote,.quote figcaption{transition:none}.tile{transition:none}.tile:hover{transform:none}.egg.wiggle img{animation:none}}
 footer p{margin:0}
 .visits{margin:0 0 10px!important;color:var(--gold);font-weight:700}
 footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:var(--dim);font-size:14px}
@@ -195,22 +195,15 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   </button>
 </header>
 
+<figure class="quote" id="quote" aria-label="Quote about agents and machines">
+  <blockquote id="q-text"></blockquote>
+  <figcaption id="q-who"></figcaption>
+  <button type="button" class="q-next" id="q-next" aria-label="Next quote">↻</button>
+</figure>
+
 <section id="tools" aria-labelledby="h-tools" class="hub">
   <h2 id="h-tools">Start here</h2>
   <p class="lead">Pick something. Everything is free and read-only: nothing to connect, nothing to sign.</p>
-  <div class="aotd card" id="aotd" hidden>
-    <a class="pic" id="aotd-link" href="#checker"><img id="aotd-img" alt="" width="300" height="300"></a>
-    <div>
-      <span class="pill">Agent of the day</span>
-      <h3 id="aotd-name"></h3>
-      <p id="aotd-traits"></p>
-      <div class="btns">
-        <button class="btn" type="button" id="aotd-check">Check it</button>
-        <a class="btn alt" id="aotd-card" href="card/">Make its card</a>
-        <button class="btn alt" type="button" id="aotd-roll">🎲 Roll another</button>
-      </div>
-    </div>
-  </div>
   <div class="tiles">
     <a class="tile t-gold" href="https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site"><span class="ico" aria-hidden="true">🎮</span><b>Play Escape the FUD</b><span>Run from the bots, rescue your swarm.</span></a>
     <a class="tile t-cyan" href="#checker"><span class="ico" aria-hidden="true">🔍</span><b>Agent Checker</b><span>Traits, owner and agent ID of any Dark Agent.</span></a>
@@ -528,9 +521,31 @@ document.getElementById('chk-rnd').addEventListener('click',()=>check(1+Math.flo
 document.getElementById('chk-id-only').addEventListener('click',async()=>{try{await chkDaten()}catch{return}const k=Object.keys(live.ausweise);check(k[Math.floor(Math.random()*k.length)])});
 {const m=/^#agent=(\d+)$/.exec(location.hash);if(m)check(m[1]).then(()=>document.getElementById('checker').scrollIntoView())}
 
-// ---------- Start: Agent des Tages ----------
+// ---------- Start: Hühnchen und Zitate ----------
 const SPRUECHE=['gm! 🐔','bawk bawk!','no paper hands 💎','WAGMI','escape the FUD! 🏃','I’m a ghost, boo 👻','HODL 🐔','floor? what floor?'];
 let spruch=0,blaseT;
+const ZITATE=[
+  ['Never send a human to do a machine’s job.','Agent Smith, The Matrix (1999)'],
+  ['I propose to consider the question, “Can machines think?”','Alan Turing, 1950'],
+  ['We can only see a short distance ahead, but we can see plenty there that needs to be done.','Alan Turing, 1950'],
+  ['The name’s Bond. James Bond.','Dr. No (1962)'],
+  ['I’m sorry, Dave. I’m afraid I can’t do that.','HAL 9000, 2001: A Space Odyssey (1968)'],
+  ['Any sufficiently advanced technology is indistinguishable from magic.','Arthur C. Clarke'],
+  ['I’ll be back.','The Terminator (1984)'],
+  ['These aren’t the droids you’re looking for.','Obi-Wan Kenobi, Star Wars (1977)'],
+  ['The truth is out there.','The X-Files'],
+  ['Resistance is futile.','The Borg, Star Trek'],
+  ['Forty-two.','Deep Thought, The Hitchhiker’s Guide to the Galaxy'],
+  ['The question of whether a computer can think is no more interesting than the question of whether a submarine can swim.','Edsger W. Dijkstra'],
+  ['A robot may not injure a human being or, through inaction, allow a human being to come to harm.','Isaac Asimov, First Law of Robotics (1942)'],
+  ['Hasta la vista, baby.','Terminator 2 (1991)']];
+let zitat=Math.floor(Math.random()*ZITATE.length),zitatT;
+function zeigeZitat(weiter){const q=document.getElementById('quote');if(weiter)zitat=(zitat+1)%ZITATE.length;
+  const setz=()=>{document.getElementById('q-text').textContent=ZITATE[zitat][0];document.getElementById('q-who').textContent='— '+ZITATE[zitat][1];q.classList.remove('fade')};
+  if(weiter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){q.classList.add('fade');setTimeout(setz,400)}else setz();
+  clearTimeout(zitatT);zitatT=setTimeout(()=>zeigeZitat(true),12000)}
+document.getElementById('q-next').onclick=()=>zeigeZitat(true);
+zeigeZitat(false);
 document.getElementById('egg').addEventListener('click',()=>{const e=document.getElementById('egg'),b=document.getElementById('bubble');
   e.classList.remove('wiggle');void e.offsetWidth;e.classList.add('wiggle');b.textContent=SPRUECHE[spruch++%SPRUECHE.length];b.hidden=false;
   clearTimeout(blaseT);blaseT=setTimeout(()=>{b.hidden=true},2200)});
@@ -541,24 +556,6 @@ function konfetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
     c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');
     c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.4+'s';box.append(c)}
   document.body.append(box);setTimeout(()=>box.remove(),4000)}
-let aotdId=null;
-async function agentDesTages(zufall){
-  try{await chkDaten()}catch{return}
-  const tag=Math.floor(Date.now()/864e5);aotdId=zufall?1+Math.floor(Math.random()*7777):1+((tag*2654435761)%7777+7777)%7777;
-  const v=basis.a[String(aotdId)];if(!v)return;
-  const img=document.getElementById('aotd-img');img.src=(v[0].startsWith('http')?v[0]:basis.bild+v[0].slice(2)+'/'+v[0]+'.png')+'?w=400';
-  const tr=basis.typen.map((t,i)=>v[i+1]<0?null:basis.werte[t][v[i+1]]).filter(Boolean);img.alt='Dark Agent #'+aotdId+': '+tr.join(', ');
-  const ag=live.ausweise[String(aotdId)],r=refs&&refs.agents&&refs.agents[String(aotdId)];
-  document.getElementById('aotd-name').textContent='Dark Agent #'+aotdId+(r&&r.name?' · '+r.name:'');
-  document.getElementById('aotd-traits').textContent=tr.join(' · ')+(ag?' · 🪪 Agent ID #'+ag:'');
-  document.querySelector('#aotd .pill').textContent=zufall?'Random pick':'Agent of the day';
-  document.getElementById('aotd-card').href='card/#'+aotdId;document.getElementById('aotd-link').href='#agent='+aotdId;
-  const box=document.getElementById('aotd');box.classList.toggle('gold',!!ag);box.hidden=false;
-}
-document.getElementById('aotd-roll').onclick=()=>agentDesTages(true);
-const zumChecker=e=>{e.preventDefault();if(aotdId){check(aotdId);document.getElementById('checker').scrollIntoView()}};
-document.getElementById('aotd-check').onclick=zumChecker;document.getElementById('aotd-link').onclick=zumChecker;
-(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>agentDesTages(false));
 
 // ---------- Musik: Playlist ----------
 const TRACKS=[

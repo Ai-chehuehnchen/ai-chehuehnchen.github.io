@@ -16,6 +16,7 @@
 .nfts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .nft{display:block;position:relative;border-radius:14px;overflow:hidden;border:2px solid #ffffff22;background:#000;color:#fff;text-decoration:none}
 .nft img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.nft.naka img{image-rendering:pixelated;background:#6fa8ff}
 .nft span{display:block;padding:6px 8px;font-weight:700;font-size:14px;background:#0b0119}
 .nft.gold{border-color:var(--gold);box-shadow:0 0 16px #ffd24a66}
 .nft.gold span::after{content:' 🪪';}
@@ -66,19 +67,17 @@ async function ens(name){
   const res=await call('0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e','0x0178b8bf'+nh); // resolver(bytes32)
   const r='0x'+res.slice(-40);if(/^0x0+$/.test(r))throw new Error('no resolver');
   const a=await call(r,'0x3b3b57de'+nh);const adr='0x'+a.slice(-40);if(/^0x0+$/.test(adr))throw new Error('no address');return adr.toLowerCase()}
-// ---- Dark Agents: ownerOf für alle 7777 über Multicall3 (8 Abfragen à 1000) ----
+// ---- Besitz: erst balanceOf, dann ownerOf für alle Token über Multicall3 (je 1000 pro Abfrage), Stopp sobald alle gefunden ----
 const H=(n,l=64)=>BigInt(n).toString(16).padStart(l,'0');
-async function daBesitz(owner,fortschritt){
-  const MC='0xca11bde05977b3631167028862be2a173976ca11',mein=[];
-  for(let from=1;from<=7777;from+=1000){const to=Math.min(from+999,7777),n=to-from+1,offs=[],tails=[];let cur=n*32;
-    for(let i=from;i<=to;i++){const t=DA.slice(2).padStart(64,'0')+H(1)+H(96)+H(36)+('6352211e'+H(i)).padEnd(128,'0');offs.push(H(cur));tails.push(t);cur+=t.length/2}
+async function anzahl(vertrag,owner){return parseInt(await call(vertrag,'0x70a08231'+owner.slice(2).padStart(64,'0')),16)}
+async function besitz(vertrag,von,bis,owner,fortschritt){
+  const MC='0xca11bde05977b3631167028862be2a173976ca11',soll=await anzahl(vertrag,owner),mein=[];if(!soll)return mein;
+  for(let from=von;from<=bis&&mein.length<soll;from+=1000){const to=Math.min(from+999,bis),n=to-from+1,offs=[],tails=[];let cur=n*32;
+    for(let i=from;i<=to;i++){const t=vertrag.slice(2).padStart(64,'0')+H(1)+H(96)+H(36)+('6352211e'+H(i)).padEnd(128,'0');offs.push(H(cur));tails.push(t);cur+=t.length/2}
     const res=(await call(MC,'0x82ad56cb'+H(32)+H(n)+offs.join('')+tails.join(''))).slice(2),w=i=>res.slice(i*64,i*64+64),cnt=parseInt(w(1),16);
     for(let k=0;k<cnt;k++){const o=parseInt(w(2+k),16)/32+2,bo=parseInt(w(o+1),16)/32+o;if(parseInt(w(o),16)&&parseInt(w(bo),16)===32&&('0x'+w(bo+1).slice(24))===owner)mein.push(from+k)}
-    fortschritt(to)}
+    fortschritt((to-von+1)/(bis-von+1))}
   return mein}
-async function nakaBesitz(owner){ // tokensOfOwner(address)
-  const r=(await call(NAKA,'0x8462151c'+owner.slice(2).padStart(64,'0'))).slice(2),w=i=>r.slice(i*64,i*64+64),n=parseInt(w(1),16),l=[];
-  for(let i=0;i<n;i++)l.push(parseInt(w(2+i),16));return l}
 let laeuft=false;
 async function pruefe(eingabe){
   const msg=document.getElementById('msg'),erg=document.getElementById('erg');if(laeuft)return;
@@ -88,11 +87,11 @@ async function pruefe(eingabe){
   else{msg.textContent='Please enter a 0x address (42 characters) or a name ending in .eth.';msg.className='msg err';return}
   laeuft=true;document.getElementById('go').disabled=true;erg.hidden=true;
   try{
-    msg.textContent='Reading Nakamigos…';
+    msg.textContent='Reading wallet…';
     const [markt,live]=await Promise.all([json('../data/markt.json?t='+tick(10)).catch(()=>null),json('../data/agents-live.json?t='+tick(10)),basisLaden()]);
     const usdP=ethPreis();
-    let nk=[];try{nk=await nakaBesitz(adr)}catch{}
-    const da=await daBesitz(adr,to=>{msg.textContent='Scanning Dark Agents… '+Math.round(to/77.77)+'%'});
+    const da=await besitz(DA,1,7777,adr,f=>{msg.textContent='Scanning Dark Agents… '+Math.round(f*100)+'%'});
+    const nk=await besitz(NAKA,0,19999,adr,f=>{msg.textContent='Scanning Nakamigos… '+Math.round(f*100)+'%'});
     const fl=s=>markt&&(markt.sammlungen.find(c=>c.slug===s)||{}).floor||0,fDa=fl('darkagents'),fNk=fl('nakamigos'),usd=await usdP;
     const mitId=da.filter(id=>live.ausweise[String(id)]),wert=da.length*fDa+nk.length*fNk;
     document.getElementById('titel').textContent=(eingabe.toLowerCase().endsWith('.eth')?eingabe+' · ':'')+kurz(adr)+(adr===ME?' · Ai-chehuehnchen 🐔':'');
@@ -104,7 +103,10 @@ async function pruefe(eingabe){
       box.append(el('a',{class:'nft'+(ag?' gold':''),href:'../#agent='+id,title:ag?'Agent ID #'+ag:''},el('img',{src:daBild(id,300),alt:'Dark Agent #'+id,loading:'lazy',width:300,height:300}),el('span',{textContent:'#'+id})))}
     document.getElementById('da-n').textContent=da.length?'Gold frame = holds an agent ID. Floor '+eth(fDa)+' each. Tap one to open it in the Agent Checker.':'No Dark Agents in this wallet.';
     const nb=document.getElementById('nk');nb.textContent='';
-    for(const id of nk.slice(0,200))nb.append(el('a',{class:'nft naka',href:'https://opensea.io/assets/ethereum/'+NAKA+'/'+id,target:'_blank',rel:'noopener'},el('div',{class:'ph',textContent:'NAKA'}),el('span',{textContent:'#'+id})));
+    for(const id of nk.slice(0,200)){ // Bild direkt vom Original auf Arweave (gleiche Quelle wie bei OpenSea), sonst Platzhalter
+      const im=el('img',{src:'https://arweave.net/r_KzWNjazNMDYSewPDfzKlYYgBCJrLbjfWc0CsCwLIQ/'+id+'.png',alt:'Nakamigos #'+id,loading:'lazy',width:300,height:300});
+      im.onerror=()=>im.replaceWith(el('div',{class:'ph',textContent:'NAKA'}));
+      nb.append(el('a',{class:'nft naka',href:'https://opensea.io/assets/ethereum/'+NAKA+'/'+id,target:'_blank',rel:'noopener'},im,el('span',{textContent:'#'+id})))}
     document.getElementById('nk-n').textContent=nk.length?(nk.length>200?'Showing 200 of '+nk.length+'. ':'')+'Floor '+eth(fNk)+' each. Tap one to open it on OpenSea.':'No Nakamigos in this wallet.';
     document.getElementById('stand').textContent='Ownership read live from Ethereum. Floors from OpenSea, refreshed hourly'+(markt?' (last '+datum(markt.stand)+')':'')+'. Floor value = number of NFTs × collection floor, not a price anyone has to pay.';
     erg.hidden=false;msg.textContent='';history.replaceState(null,'','#'+(eingabe.toLowerCase().endsWith('.eth')?eingabe.toLowerCase():adr));
