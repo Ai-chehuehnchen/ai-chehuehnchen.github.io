@@ -111,6 +111,7 @@ audio{width:100%}
 .quote blockquote,.quote figcaption{transition:opacity .4s}
 .q-next{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid #ffffff33;background:#0b0119aa;color:#fff;font-size:20px;cursor:pointer}
 .q-next:hover{border-color:var(--cyan)}
+@media (max-width:640px){.quote{padding:14px 52px 14px 16px}.quote blockquote{font:600 16px/1.45 "Exo 2",sans-serif}.quote figcaption{font-size:14px}}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
@@ -195,7 +196,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   </button>
 </header>
 
-<figure class="quote" id="quote" aria-label="Quote about agents and machines">
+<figure class="quote" id="quote" aria-label="Quote about AI agents">
   <blockquote id="q-text"></blockquote>
   <figcaption id="q-who"></figcaption>
   <button type="button" class="q-next" id="q-next" aria-label="Next quote">↻</button>
@@ -525,26 +526,26 @@ document.getElementById('chk-id-only').addEventListener('click',async()=>{try{aw
 const SPRUECHE=['gm! 🐔','bawk bawk!','no paper hands 💎','WAGMI','escape the FUD! 🏃','I’m a ghost, boo 👻','HODL 🐔','floor? what floor?'];
 let spruch=0,blaseT;
 const ZITATE=[
-  ['Never send a human to do a machine’s job.','Agent Smith, The Matrix (1999)'],
-  ['I propose to consider the question, “Can machines think?”','Alan Turing, 1950'],
-  ['We can only see a short distance ahead, but we can see plenty there that needs to be done.','Alan Turing, 1950'],
-  ['The name’s Bond. James Bond.','Dr. No (1962)'],
-  ['I’m sorry, Dave. I’m afraid I can’t do that.','HAL 9000, 2001: A Space Odyssey (1968)'],
-  ['Any sufficiently advanced technology is indistinguishable from magic.','Arthur C. Clarke'],
-  ['I’ll be back.','The Terminator (1984)'],
-  ['These aren’t the droids you’re looking for.','Obi-Wan Kenobi, Star Wars (1977)'],
-  ['The truth is out there.','The X-Files'],
-  ['Resistance is futile.','The Borg, Star Trek'],
-  ['Forty-two.','Deep Thought, The Hitchhiker’s Guide to the Galaxy'],
-  ['The question of whether a computer can think is no more interesting than the question of whether a submarine can swim.','Edsger W. Dijkstra'],
-  ['A robot may not injure a human being or, through inaction, allow a human being to come to harm.','Isaac Asimov, First Law of Robotics (1942)'],
-  ['Hasta la vista, baby.','Terminator 2 (1991)']];
+  ['Agents are smarter. They’re proactive—capable of making suggestions before you ask for them.','Bill Gates (2023)'],
+  ['We believe that, in 2025, we may see the first AI agents “join the workforce” and materially change the output of companies.','Sam Altman, “Reflections” (2025)'],
+  ['I think AI agentic workflows will drive massive AI progress this year—perhaps even more than the next generation of foundation models.','Andrew Ng (2024)'],
+  ['The IT department of every company is going to be the HR department of AI agents in the future.','Jensen Huang, CES (2025)'],
+  ['Success in the LLM space isn’t about building the most sophisticated system. It’s about building the right system for your needs.','Anthropic, “Building effective agents” (2024)'],
+  ['An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators.','Stuart Russell & Peter Norvig, Artificial Intelligence: A Modern Approach'],
+  ['An agent is a computer system that is situated in some environment, and that is capable of autonomous action in this environment in order to meet its design objectives.','Michael Wooldridge, An Introduction to MultiAgent Systems'],
+  ['The power of intelligence stems from our vast diversity, not from any single, perfect principle.','Marvin Minsky, The Society of Mind (1986)']];
 let zitat=Math.floor(Math.random()*ZITATE.length),zitatT;
 function zeigeZitat(weiter){const q=document.getElementById('quote');if(weiter)zitat=(zitat+1)%ZITATE.length;
   const setz=()=>{document.getElementById('q-text').textContent=ZITATE[zitat][0];document.getElementById('q-who').textContent='— '+ZITATE[zitat][1];q.classList.remove('fade')};
   if(weiter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){q.classList.add('fade');setTimeout(setz,400)}else setz();
   clearTimeout(zitatT);zitatT=setTimeout(()=>zeigeZitat(true),12000)}
 document.getElementById('q-next').onclick=()=>zeigeZitat(true);
+// feste Höhe = längstes Zitat, damit die Seite beim Wechsel nicht springt
+function zitatHoehe(){const q=document.getElementById('quote'),t=document.getElementById('q-text'),w=document.getElementById('q-who'),alt=[t.textContent,w.textContent];
+  q.style.minHeight='';let max=0;for(const [a,b] of ZITATE){t.textContent=a;w.textContent='— '+b;max=Math.max(max,q.offsetHeight)}
+  t.textContent=alt[0];w.textContent=alt[1];q.style.minHeight=max+'px'}
+let zhT;addEventListener('resize',()=>{clearTimeout(zhT);zhT=setTimeout(zitatHoehe,200)});
+document.fonts.ready.then(zitatHoehe);
 zeigeZitat(false);
 document.getElementById('egg').addEventListener('click',()=>{const e=document.getElementById('egg'),b=document.getElementById('bubble');
   e.classList.remove('wiggle');void e.offsetWidth;e.classList.add('wiggle');b.textContent=SPRUECHE[spruch++%SPRUECHE.length];b.hidden=false;
