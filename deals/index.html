@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deals Board – Dark Agents & Nakamigos · Ai-chehuehnchen</title>
+<meta name="description" content="Rare traits listed close to the floor: Dark Agents and Nakamigos, refreshed every hour.">
+<meta property="og:title" content="Dark Agents & Nakamigos Deals Board">
+<meta property="og:description" content="Rare traits listed close to the floor, refreshed every hour.">
+<meta property="og:image" content="https://ai-chehuehnchen.github.io/media/agent.jpg">
+<link rel="icon" href="../media/agent.jpg">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="../tools.css" rel="stylesheet">
+<style>.cheap{display:flex;flex-wrap:wrap;gap:10px}.cheap a{flex:0 0 auto}</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Deals Board</h1>
+  <p class="lead">Rare traits listed close to the floor. Ai-chehuehnchen checks every open listing on OpenSea once an hour and ranks the cheapest listing of each rare trait by price and rarity. This is a list to look at, not a recommendation to buy.</p>
+  <p class="msg" id="msg" aria-live="polite">loading…</p>
+  <section id="s-da" hidden>
+    <h2>Dark Agents</h2>
+    <div class="stats" id="da-stats"></div>
+    <div class="card"><h3>Rare traits, cheapest listing each</h3>
+      <div class="tablewrap"><table class="table"><thead><tr><th scope="col">Agent</th><th scope="col">Rare trait</th><th scope="col">Price</th><th scope="col">vs floor</th><th scope="col" class="hide-s">Next listing</th></tr></thead><tbody id="da-t"></tbody></table></div>
+      <p class="note">“Next listing” is the second-cheapest listing with the same trait. A big gap means this one stands out.</p>
+    </div>
+    <h3 style="margin:22px 0 10px">Cheapest on the floor</h3>
+    <div class="cheap" id="da-floor"></div>
+  </section>
+  <section id="s-nk" hidden>
+    <h2>Nakamigos</h2>
+    <div class="stats" id="nk-stats"></div>
+    <div class="card"><h3>Rare traits near the floor</h3>
+      <div class="tablewrap"><table class="table"><thead><tr><th scope="col">Trait</th><th scope="col" class="hide-s">Held by</th><th scope="col">Cheapest</th><th scope="col">vs floor</th><th scope="col"><span class="sr">Link</span></th></tr></thead><tbody id="nk-t"></tbody></table></div>
+      <p class="note">Traits that at most 2 % of Nakamigos have, with a listing at no more than twice the floor.</p>
+    </div>
+  </section>
+  <p class="note" id="stand"></p>
+</main>
+<script src="../tools.js"></script>
+<script>
+const pz=x=>(x>0?'+':'')+x.toFixed(0)+'%';
+(async()=>{
+  const msg=document.getElementById('msg');
+  try{const [d]=await Promise.all([json('../data/deals.json?t='+tick(10)),basisLaden()]);const usd=await ethPreis();
+    const u=x=>usd?el('small',{textContent:'≈ '+fmtUsd(x*usd)}):null;
+    if(d.darkagents){const a=d.darkagents;
+      for(const [k,v] of [['Floor',eth(a.floor)],['Open listings',a.angebote],['Rare-trait deals',a.deals.length]])document.getElementById('da-stats').append(el('div',{class:'stat'},el('span',{textContent:k}),el('b',{textContent:String(v)})));
+      const tb=document.getElementById('da-t');
+      for(const x of a.deals){const os='https://opensea.io/assets/ethereum/'+a.vertrag+'/'+x.id;
+        tb.append(el('tr',{},el('td',{},el('a',{class:'thumb',href:os,target:'_blank',rel:'noopener'},el('img',{src:daBild(x.id,96),alt:'',loading:'lazy',width:44,height:44}),'#'+x.id)),
+          el('td',{class:'l'},x.wert,el('small',{textContent:x.merkmal+' · '+x.anteil+'% have it'})),
+          el('td',{},eth(x.preis),u(x.preis)),el('td',{class:x.aufschlag_floor<=25?'up':''},pz(x.aufschlag_floor)),
+          el('td',{class:'hide-s'},x.naechstes?eth(x.naechstes):'–',x.naechstes?el('small',{textContent:x.naechstes>x.preis?pz((x.naechstes/x.preis-1)*100)+' more':'same price'}):el('small',{textContent:'only listing'}))))}
+      if(!a.deals.length)tb.append(el('tr',{},el('td',{colSpan:5,textContent:'No rare traits listed right now.'})));
+      const fb=document.getElementById('da-floor');
+      for(const x of a.guenstigste)fb.append(el('a',{class:'thumb card',style:'padding:8px 12px',href:'https://opensea.io/assets/ethereum/'+a.vertrag+'/'+x.id,target:'_blank',rel:'noopener'},
+        el('img',{src:daBild(x.id,96),alt:'',loading:'lazy',width:44,height:44}),el('span',{},'#'+x.id,el('small',{style:'display:block;color:var(--dim);font-weight:600',textContent:eth(x.preis)}))));
+      document.getElementById('s-da').hidden=false}
+    if(d.nakamigos){const n=d.nakamigos;
+      for(const [k,v] of [['Floor',eth(n.floor)],['Rare traits near floor',n.deals.length]])document.getElementById('nk-stats').append(el('div',{class:'stat'},el('span',{textContent:k}),el('b',{textContent:String(v)})));
+      const tb=document.getElementById('nk-t');
+      for(const x of n.deals){const link=x.id?el('a',{href:'https://opensea.io/assets/ethereum/'+n.vertrag+'/'+x.id,target:'_blank',rel:'noopener',textContent:'#'+x.id+' ↗'}):el('span',{class:'note',textContent:'–'});
+        tb.append(el('tr',{},el('td',{},el('b',{textContent:x.wert}),el('small',{textContent:x.merkmal})),el('td',{class:'hide-s'},x.anzahl.toLocaleString('en-US'),el('small',{textContent:x.anteil+'%'})),
+          el('td',{},eth(x.preis),u(x.preis)),el('td',{class:x.aufschlag_floor<=25?'up':''},pz(x.aufschlag_floor)),el('td',{},link)))}
+      if(!n.deals.length)tb.append(el('tr',{},el('td',{colSpan:5,textContent:'Nothing right now.'})));
+      document.getElementById('s-nk').hidden=false}
+    document.getElementById('stand').textContent='Listings from OpenSea, last check '+datum(d.stand)+'. Listings can be sold or cancelled at any moment, so always check the price on OpenSea before you buy. Not financial advice.';
+    msg.textContent='';
+  }catch{msg.textContent='Deals unavailable right now.';msg.className='msg err'}
+})();
+</script>
+</body>
+</html>

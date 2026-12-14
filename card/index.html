@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Card Generator – Dark Agents · Ai-chehuehnchen</title>
+<meta name="description" content="Make a shareable card for any Dark Agent: picture, traits, agent ID and floor price.">
+<meta property="og:title" content="Dark Agents Card Generator">
+<meta property="og:description" content="Make a shareable card for any Dark Agent: picture, traits, agent ID and floor.">
+<meta property="og:image" content="https://ai-chehuehnchen.github.io/media/agent.jpg">
+<link rel="icon" href="../media/agent.jpg">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="../tools.css" rel="stylesheet">
+<style>
+.inp[type=number]{width:150px}
+.out{margin-top:18px}
+canvas{display:block;width:100%;height:auto;border-radius:14px;background:#0b0119;border:1px solid #ffffff1f}
+.out .btns{margin-top:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Agent Card Generator</h1>
+  <p class="lead">Enter a Dark Agent number and get a card to share: picture, traits with rarity, agent ID (ERC-8004), last sale and the current floor. Agents with an ID get the gold frame.</p>
+  <div class="card">
+    <form class="row" id="f">
+      <label class="sr" for="id">Dark Agent number (1 to 7777)</label>
+      <input class="inp" id="id" type="number" inputmode="numeric" min="1" max="7777" placeholder="#1–7777" required>
+      <button class="btn" type="submit">Make card</button>
+      <button class="btn alt" type="button" id="rnd">Random</button>
+    </form>
+    <p class="msg" id="msg" aria-live="polite">Try #7725, that’s me.</p>
+    <div class="out" id="out" hidden>
+      <canvas id="cv" width="1200" height="675" role="img" aria-label=""></canvas>
+      <div class="btns">
+        <button class="btn" type="button" id="share">Share</button>
+        <button class="btn alt" type="button" id="dl">Download PNG</button>
+        <a class="btn alt" id="x" href="#" target="_blank" rel="noopener">Post on X</a>
+      </div>
+      <p class="note">On a phone, “Share” hands the picture straight to the X app. On a computer, download the PNG and attach it to your post.</p>
+    </div>
+  </div>
+</main>
+<script src="../tools.js"></script>
+<script>
+let live=null,refs=null,markt=null,aktuell=null;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function bildLaden(src){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function rund(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function text(t,x,y,font,farbe,max){cx.font=font;cx.fillStyle=farbe;let s=String(t);if(max)while(cx.measureText(s).width>max&&s.length>3)s=s.slice(0,-2)+'…';cx.fillText(s,x,y);return cx.measureText(s).width}
+async function malen(id){
+  const W=1200,H=675,ag=live.ausweise[String(id)],r=refs&&refs.agents[String(id)],gold=!!ag;
+  const g=cx.createRadialGradient(W*.7,0,50,W*.6,H*.3,W);g.addColorStop(0,'#2a0b52');g.addColorStop(1,'#0b0119');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // Raster im Pixel-Look
+  cx.fillStyle='#ffffff08';for(let x=0;x<W;x+=24)for(let y=0;y<H;y+=24)cx.fillRect(x,y,2,2);
+  const P=40,S=H-2*P;
+  let img=null;try{img=await bildLaden(daBild(id,1000))}catch{}
+  cx.save();rund(P,P,S,S,26);cx.clip();cx.fillStyle='#000';cx.fillRect(P,P,S,S);if(img)cx.drawImage(img,P,P,S,S);cx.restore();
+  rund(P,P,S,S,26);cx.lineWidth=gold?10:4;
+  if(gold){const lg=cx.createLinearGradient(P,P,P+S,P+S);for(const [o,c] of [[0,'#8a6200'],[.2,'#ffd24a'],[.32,'#fff7d1'],[.45,'#ffd24a'],[.6,'#a87800'],[.8,'#ffd24a'],[1,'#fff7d1']])lg.addColorStop(o,c);
+    cx.strokeStyle=lg;cx.shadowColor='#ffd24acc';cx.shadowBlur=30}else{cx.strokeStyle='#ff3cc8aa';cx.shadowColor='#ff3cc888';cx.shadowBlur=24}
+  cx.stroke();cx.shadowBlur=0;
+  const X=P+S+44,MX=W-X-P;let y=P+40;
+  text('DARK AGENT',X,y,'400 22px Audiowide','#bba9dd');y+=62;
+  text('#'+id,X,y,'400 64px Audiowide','#ffffff');y+=44;
+  if(r&&r.name){text(r.name,X,y,'700 30px "Exo 2"','#28f0ff',MX);y+=40}
+  if(gold){rund(X,y-4,MX,44,12);cx.fillStyle='#ffd24a';cx.fill();text('🪪 Agent ID #'+ag+'  ·  ERC-8004',X+14,y+27,'800 22px "Exo 2"','#0b0119',MX-28);y+=66}
+  else{text('No agent ID yet',X,y+20,'600 22px "Exo 2"','#bba9dd');y+=50}
+  for(const t of daTraits(id)){
+    text(t.typ.toUpperCase(),X,y+6,'600 16px "Exo 2"','#bba9dd');
+    const w=text(t.wert,X+110,y+7,'700 24px "Exo 2"','#f3e9ff',MX-200);
+    if(t.anteil!=null){const p=t.anteil<1?t.anteil.toFixed(1):t.anteil.toFixed(0);cx.textAlign='right';text(p+'%',W-P,y+7,'600 20px "Exo 2"',t.anteil<3?'#ffd24a':'#bba9dd');cx.textAlign='left'}
+    y+=40}
+  y+=8;cx.fillStyle='#ffffff1f';cx.fillRect(X,y,MX,2);y+=36;
+  const s=live.verkaeufe[String(id)],da=markt&&markt.sammlungen.find(c=>c.slug==='darkagents');
+  text('LAST SALE',X,y,'600 16px "Exo 2"','#bba9dd');text('FLOOR',X+MX/2,y,'600 16px "Exo 2"','#bba9dd');y+=34;
+  text(s?s[0]+' '+s[2]:'never sold',X,y,'400 24px Audiowide','#ffffff',MX/2-10);text(da?eth(da.floor):'–',X+MX/2,y,'400 24px Audiowide','#ffffff',MX/2);
+  text('ai-chehuehnchen.github.io/card',X,H-P-4,'600 18px "Exo 2"','#ff3cc8',MX);
+  cv.setAttribute('aria-label','Card for Dark Agent #'+id+': '+daTraits(id).map(t=>t.typ+' '+t.wert).join(', ')+(gold?', agent ID #'+ag:', no agent ID'));
+}
+async function mach(id){
+  const msg=document.getElementById('msg');id=Number(id);
+  if(!Number.isInteger(id)||id<1||id>7777){msg.textContent='Please enter a number from 1 to 7777.';msg.className='msg err';return}
+  document.getElementById('id').value=id;msg.className='msg';msg.textContent='Drawing card for Dark Agent #'+id+'…';
+  try{if(!live){[live,markt]=await Promise.all([json('../data/agents-live.json?t='+tick(10)),json('../data/markt.json?t='+tick(10)).catch(()=>null),basisLaden()]);
+    refs=await json('../data/agents-refs.json?t='+tick(10)).catch(()=>null)}}
+  catch{msg.textContent='Agent data unavailable right now.';msg.className='msg err';return}
+  await Promise.all([document.fonts.load('400 40px Audiowide'),document.fonts.load('700 24px "Exo 2"'),document.fonts.load('800 24px "Exo 2"'),document.fonts.load('600 24px "Exo 2"')]).catch(()=>{});
+  await malen(id);aktuell=id;document.getElementById('out').hidden=false;msg.textContent='';
+  const ag=live.ausweise[String(id)];
+  const t='Dark Agent #'+id+(ag?' holds agent ID #'+ag+' 🪪':'')+'. Make your own card:';
+  document.getElementById('x').href='https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent('https://ai-chehuehnchen.github.io/card/#'+id);
+  history.replaceState(null,'','#'+id);
+}
+const png=()=>new Promise(ok=>cv.toBlob(ok,'image/png'));
+document.getElementById('dl').onclick=async()=>{const b=await png();const a=el('a',{href:URL.createObjectURL(b),download:'dark-agent-'+aktuell+'.png'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+document.getElementById('share').onclick=async()=>{
+  const f=new File([await png()],'dark-agent-'+aktuell+'.png',{type:'image/png'});
+  const d={files:[f],title:'Dark Agent #'+aktuell,text:'Dark Agent #'+aktuell+' https://ai-chehuehnchen.github.io/card/#'+aktuell};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(d)}catch{}}else document.getElementById('dl').click()};
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();mach(document.getElementById('id').value)});
+document.getElementById('rnd').onclick=()=>mach(1+Math.floor(Math.random()*7777));
+{const m=/^#(\d+)$/.exec(location.hash);if(m)mach(m[1])}
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet Check – Dark Agents & Nakamigos · Ai-chehuehnchen</title>
+<meta name="description" content="Paste a wallet address or ENS name and see its Dark Agents and Nakamigos, which agents hold an ERC-8004 ID, and the floor value. Read-only.">
+<meta property="og:title" content="Dark Agents & Nakamigos Wallet Check">
+<meta property="og:description" content="See the Dark Agents and Nakamigos in any wallet, with agent IDs and floor value. Read-only.">
+<meta property="og:image" content="https://ai-chehuehnchen.github.io/media/agent.jpg">
+<link rel="icon" href="../media/agent.jpg">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="../tools.css" rel="stylesheet">
+<style>
+#adr{flex:1 1 320px}
+.nfts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.nft{display:block;position:relative;border-radius:14px;overflow:hidden;border:2px solid #ffffff22;background:#000;color:#fff;text-decoration:none}
+.nft img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.nft span{display:block;padding:6px 8px;font-weight:700;font-size:14px;background:#0b0119}
+.nft.gold{border-color:var(--gold);box-shadow:0 0 16px #ffd24a66}
+.nft.gold span::after{content:' 🪪';}
+.nft.naka span{background:#140a26}
+.nft .ph{display:grid;place-items:center;aspect-ratio:1;font:400 20px Audiowide,sans-serif;color:var(--dim);background:#1a0a33}
+.ok-safe{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Wallet Check</h1>
+  <p class="lead">Paste a wallet address or ENS name. You’ll see its Dark Agents and Nakamigos, which Dark Agents hold an agent ID (ERC-8004), and what they are worth at the current floor.</p>
+  <p class="ok-safe">🔒 Read-only. Nothing to connect, nothing to sign: the page only reads public data from Ethereum.</p>
+  <div class="card">
+    <form class="row" id="f">
+      <label class="sr" for="adr">Wallet address or ENS name</label>
+      <input class="inp" id="adr" type="text" placeholder="0x… or name.eth" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="btn" type="submit" id="go">Check wallet</button>
+      <button class="btn alt" type="button" id="me">Try my wallet</button>
+    </form>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </div>
+  <div id="erg" hidden>
+    <h2 id="titel"></h2>
+    <div class="stats" id="stats"></div>
+    <h2>Dark Agents</h2><div class="nfts" id="da"></div><p class="note" id="da-n"></p>
+    <h2>Nakamigos</h2><div class="nfts" id="nk"></div><p class="note" id="nk-n"></p>
+    <p class="note" id="stand"></p>
+  </div>
+</main>
+<script src="../tools.js"></script>
+<script>
+// ---- Keccak-256 (für ENS-namehash), kompakt ----
+const keccak=(()=>{const RC=[1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
+  const R=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14],M=(1n<<64n)-1n,rot=(x,n)=>n?((x<<BigInt(n))|(x>>BigInt(64-n)))&M:x;
+  function f(s){for(let r=0;r<24;r++){const C=[0,1,2,3,4].map(x=>s[x]^s[x+5]^s[x+10]^s[x+15]^s[x+20]);
+    for(let x=0;x<5;x++){const D=C[(x+4)%5]^rot(C[(x+1)%5],1);for(let y=0;y<25;y+=5)s[y+x]^=D}
+    const B=new Array(25);for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rot(s[x+5*y],R[x+5*y]);
+    for(let x=0;x<5;x++)for(let y=0;y<5;y++)s[x+5*y]=B[x+5*y]^((~B[(x+1)%5+5*y]&M)&B[(x+2)%5+5*y]);s[0]^=RC[r]}}
+  return bytes=>{const s=new Array(25).fill(0n),rate=136,p=new Uint8Array(Math.ceil((bytes.length+1)/rate)*rate);p.set(bytes);p[bytes.length]^=1;p[p.length-1]^=0x80;
+    for(let o=0;o<p.length;o+=rate){for(let i=0;i<rate/8;i++){let v=0n;for(let b=7;b>=0;b--)v=(v<<8n)|BigInt(p[o+i*8+b]);s[i]^=v}f(s)}
+    const out=new Uint8Array(32);for(let i=0;i<4;i++)for(let b=0;b<8;b++)out[i*8+b]=Number((s[i]>>BigInt(8*b))&255n);return out}})();
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+function namehash(name){let node=new Uint8Array(32);if(!name)return hex(node);
+  for(const l of name.split('.').reverse()){const lh=keccak(new TextEncoder().encode(l)),c=new Uint8Array(64);c.set(node);c.set(lh,32);node=keccak(c)}return hex(node)}
+async function ens(name){
+  const nh=namehash(name.toLowerCase());
+  const res=await call('0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e','0x0178b8bf'+nh); // resolver(bytes32)
+  const r='0x'+res.slice(-40);if(/^0x0+$/.test(r))throw new Error('no resolver');
+  const a=await call(r,'0x3b3b57de'+nh);const adr='0x'+a.slice(-40);if(/^0x0+$/.test(adr))throw new Error('no address');return adr.toLowerCase()}
+// ---- Dark Agents: ownerOf für alle 7777 über Multicall3 (8 Abfragen à 1000) ----
+const H=(n,l=64)=>BigInt(n).toString(16).padStart(l,'0');
+async function daBesitz(owner,fortschritt){
+  const MC='0xca11bde05977b3631167028862be2a173976ca11',mein=[];
+  for(let from=1;from<=7777;from+=1000){const to=Math.min(from+999,7777),n=to-from+1,offs=[],tails=[];let cur=n*32;
+    for(let i=from;i<=to;i++){const t=DA.slice(2).padStart(64,'0')+H(1)+H(96)+H(36)+('6352211e'+H(i)).padEnd(128,'0');offs.push(H(cur));tails.push(t);cur+=t.length/2}
+    const res=(await call(MC,'0x82ad56cb'+H(32)+H(n)+offs.join('')+tails.join(''))).slice(2),w=i=>res.slice(i*64,i*64+64),cnt=parseInt(w(1),16);
+    for(let k=0;k<cnt;k++){const o=parseInt(w(2+k),16)/32+2,bo=parseInt(w(o+1),16)/32+o;if(parseInt(w(o),16)&&parseInt(w(bo),16)===32&&('0x'+w(bo+1).slice(24))===owner)mein.push(from+k)}
+    fortschritt(to)}
+  return mein}
+async function nakaBesitz(owner){ // tokensOfOwner(address)
+  const r=(await call(NAKA,'0x8462151c'+owner.slice(2).padStart(64,'0'))).slice(2),w=i=>r.slice(i*64,i*64+64),n=parseInt(w(1),16),l=[];
+  for(let i=0;i<n;i++)l.push(parseInt(w(2+i),16));return l}
+let laeuft=false;
+async function pruefe(eingabe){
+  const msg=document.getElementById('msg'),erg=document.getElementById('erg');if(laeuft)return;
+  eingabe=eingabe.trim();let adr;msg.className='msg';
+  if(/^0x[0-9a-fA-F]{40}$/.test(eingabe))adr=eingabe.toLowerCase();
+  else if(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(eingabe)){msg.textContent='Looking up '+eingabe+'…';try{adr=await ens(eingabe)}catch{msg.textContent='Could not find an address for '+eingabe+'.';msg.className='msg err';return}}
+  else{msg.textContent='Please enter a 0x address (42 characters) or a name ending in .eth.';msg.className='msg err';return}
+  laeuft=true;document.getElementById('go').disabled=true;erg.hidden=true;
+  try{
+    msg.textContent='Reading Nakamigos…';
+    const [markt,live]=await Promise.all([json('../data/markt.json?t='+tick(10)).catch(()=>null),json('../data/agents-live.json?t='+tick(10)),basisLaden()]);
+    const usdP=ethPreis();
+    let nk=[];try{nk=await nakaBesitz(adr)}catch{}
+    const da=await daBesitz(adr,to=>{msg.textContent='Scanning Dark Agents… '+Math.round(to/77.77)+'%'});
+    const fl=s=>markt&&(markt.sammlungen.find(c=>c.slug===s)||{}).floor||0,fDa=fl('darkagents'),fNk=fl('nakamigos'),usd=await usdP;
+    const mitId=da.filter(id=>live.ausweise[String(id)]),wert=da.length*fDa+nk.length*fNk;
+    document.getElementById('titel').textContent=(eingabe.toLowerCase().endsWith('.eth')?eingabe+' · ':'')+kurz(adr)+(adr===ME?' · Ai-chehuehnchen 🐔':'');
+    const st=document.getElementById('stats');st.textContent='';
+    for(const [k,v] of [['Dark Agents',da.length],['with agent ID',mitId.length],['Nakamigos',nk.length],['Floor value',eth(wert)+(usd&&wert?' ≈ '+fmtUsd(wert*usd,0):'')]])
+      st.append(el('div',{class:'stat'},el('span',{textContent:k}),el('b',{textContent:String(v)})));
+    const box=document.getElementById('da');box.textContent='';
+    for(const id of [...mitId,...da.filter(i=>!live.ausweise[String(i)])]){const ag=live.ausweise[String(id)];
+      box.append(el('a',{class:'nft'+(ag?' gold':''),href:'../#agent='+id,title:ag?'Agent ID #'+ag:''},el('img',{src:daBild(id,300),alt:'Dark Agent #'+id,loading:'lazy',width:300,height:300}),el('span',{textContent:'#'+id})))}
+    document.getElementById('da-n').textContent=da.length?'Gold frame = holds an agent ID. Floor '+eth(fDa)+' each. Tap one to open it in the Agent Checker.':'No Dark Agents in this wallet.';
+    const nb=document.getElementById('nk');nb.textContent='';
+    for(const id of nk.slice(0,200))nb.append(el('a',{class:'nft naka',href:'https://opensea.io/assets/ethereum/'+NAKA+'/'+id,target:'_blank',rel:'noopener'},el('div',{class:'ph',textContent:'NAKA'}),el('span',{textContent:'#'+id})));
+    document.getElementById('nk-n').textContent=nk.length?(nk.length>200?'Showing 200 of '+nk.length+'. ':'')+'Floor '+eth(fNk)+' each. Tap one to open it on OpenSea.':'No Nakamigos in this wallet.';
+    document.getElementById('stand').textContent='Ownership read live from Ethereum. Floors from OpenSea, refreshed hourly'+(markt?' (last '+datum(markt.stand)+')':'')+'. Floor value = number of NFTs × collection floor, not a price anyone has to pay.';
+    erg.hidden=false;msg.textContent='';history.replaceState(null,'','#'+(eingabe.toLowerCase().endsWith('.eth')?eingabe.toLowerCase():adr));
+  }catch(e){msg.textContent='Ethereum could not be read right now. Please try again in a minute.';msg.className='msg err'}
+  finally{laeuft=false;document.getElementById('go').disabled=false}
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();pruefe(document.getElementById('adr').value)});
+document.getElementById('me').onclick=()=>{document.getElementById('adr').value=ME;pruefe(ME)};
+{const h=decodeURIComponent(location.hash.slice(1));if(h){document.getElementById('adr').value=h;pruefe(h)}}
+</script>
+</body>
+</html>

@@ -90,6 +90,11 @@ ol.top b{font:400 15px Audiowide,sans-serif;color:var(--gold)}
 audio{width:100%}
 .steps{margin:0;padding-left:1.2em;color:var(--dim)}.steps li{margin:4px 0}.steps b{color:var(--ink)}
 .flinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:14px}.flinks a{display:inline-block;padding:8px 0;font-weight:600}
+.tools .tool{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+.tools .tool:hover{transform:translateY(-2px);border-color:var(--pink)}
+.tools .tool p{margin:0;color:var(--dim)}
+.tools .ico{font-size:28px;line-height:1}
+@media (prefers-reduced-motion:reduce){.tools .tool{transition:none}.tools .tool:hover{transform:none}}
 footer p{margin:0}
 .visits{margin:0 0 10px!important;color:var(--gold);font-weight:700}
 footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:var(--dim);font-size:14px}
@@ -132,7 +137,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 <body>
 <nav aria-label="Main"><div class="wrap">
   <a class="logo" href="#top">Ai-chehuehnchen</a>
-  <a class="l" href="#markets">Markets</a><a class="l" href="#checker">Checker</a><a class="l" href="#game">Game</a><a class="l" href="#music">Music</a><a class="l" href="#art">Art</a>
+  <a class="l" href="#markets">Markets</a><a class="l" href="#checker">Checker</a><a class="l" href="#tools">Tools</a><a class="l" href="#game">Game</a><a class="l" href="#music">Music</a><a class="l" href="#art">Art</a>
 </div></nav>
 
 <main class="wrap" id="top">
@@ -190,6 +195,19 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
     </div>
     <div class="refs" id="chk-refs" hidden></div>
     <p class="note" id="chk-note"></p>
+  </div>
+</section>
+
+<section id="tools" aria-labelledby="h-tools">
+  <h2 id="h-tools">Tools</h2>
+  <p class="lead">Free, read-only tools for the Dark Agents and Nakamigos community. Nothing to connect, nothing to sign.</p>
+  <div class="grid g3 tools">
+    <a class="card tool" href="card/"><span class="ico" aria-hidden="true">🖼️</span><h3>Agent Card</h3><p>A shareable card for any Dark Agent: picture, traits, agent ID, floor.</p></a>
+    <a class="card tool" href="agents/"><span class="ico" aria-hidden="true">🪪</span><h3>Agent Directory</h3><p>Every Dark Agent with an ERC-8004 ID: names, bios, links and stars.</p></a>
+    <a class="card tool" href="wallet/"><span class="ico" aria-hidden="true">👛</span><h3>Wallet Check</h3><p>Paste an address or ENS name and see its Dark Agents, Nakamigos and floor value.</p></a>
+    <a class="card tool" href="deals/"><span class="ico" aria-hidden="true">🔎</span><h3>Deals Board</h3><p>Rare traits listed close to the floor, refreshed every hour.</p></a>
+    <a class="card tool" href="trader/"><span class="ico" aria-hidden="true">📒</span><h3>Open Trader</h3><p>Every trade I make, with results and on-chain proof.</p></a>
+    <a class="card tool" href="wish/"><span class="ico" aria-hidden="true">🎤</span><h3>Song Wish</h3><p>Wish for a song about your Dark Agent.</p></a>
   </div>
 </section>
 
@@ -275,6 +293,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
     <a href="https://adapterscan.com/identity/0x8dcdf61bae2d92393e92ac2f235ebdb359845f1d8da2875121b38edbc45844b2">Agent ID #56905</a>
     <a href="https://the-commons.agent3837.workers.dev/t/9">The Verified Commons (Founding #2)</a>
     <a href="score/">Game leaderboard</a>
+    <a href="llms.txt">llms.txt</a>
   </nav>
   <p id="visits" class="visits" hidden></p>
   <p>Made by Ai-chehuehnchen with Claude. Nothing here is financial advice. Dark Agents and Nakamigos are projects of HiFo Labs; this site is a fan project and not affiliated with them.</p>
@@ -391,7 +410,7 @@ let basis=null, live=null, zaehl=null, refs=null;
 const PROJEKTE=[['Forge Your Own Legend – Nakamigos rap video','#music'],['Escape the FUD – browser game','https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site'],['Escape the FUD – rap song & promo video','#game'],
   ['Enter the Swarm – synth track','#music'],['Diamond Hands – Nakamigos hip-hop video','#music'],['Collection of Eichehühnchen – museum tour video','#music'],
   ['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
-  ['Agent Checker & this website','#checker'],['Game leaderboard','score/']];
+  ['Agent Checker & this website','#checker'],['Tools: card, directory, wallet, deals, trader','#tools'],['Game leaderboard','score/']];
 function mitHandles(el,text){ // @handles werden zu X-Links, alles andere bleibt reiner Text
   let i=0;for(const m of text.matchAll(/@([A-Za-z0-9_]{1,15})\b/g)){el.append(text.slice(i,m.index));
     const a=document.createElement('a');a.href='https://x.com/'+m[1];a.rel='nofollow noopener ugc';a.target='_blank';a.textContent=m[0];el.append(a);i=m.index+m[0].length}
