@@ -48,6 +48,17 @@ section{padding:44px 0 8px;scroll-margin-top:56px}
 .coin{display:flex;flex-direction:column;gap:2px}
 .coin .n{color:var(--dim);font-weight:600}
 .coin .p{font:400 clamp(26px,4.5vw,34px) Audiowide,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.rng{margin-top:10px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:pre}
+.spark{position:relative;margin-top:4px;height:96px}
+.spark svg{display:block;width:100%;height:100%;overflow:visible}
+.spark .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark .ar{opacity:.16}
+.spark .gl{stroke:#ffffff14;stroke-width:1}
+.spark .lb{fill:var(--dim);font:12px "Exo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.spark .xh{stroke:#ffffff55;stroke-width:1;stroke-dasharray:3 3}
+.spark .tip{position:absolute;top:-6px;transform:translateX(-50%);background:#0b0119ee;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.spark .tip b{color:#fff}.spark .tip span{color:var(--dim)}
+.spark .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
 .chg{font-weight:700;font-variant-numeric:tabular-nums}.chg.up{color:var(--up)}.chg.down{color:var(--down)}
 .table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .table th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid #ffffff1f}
@@ -142,8 +153,8 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   <h2 id="h-markets">Markets</h2>
   <p class="lead">Live prices for Bitcoin and Ethereum, plus the collections of HiFo Labs, the team behind Nakamigos.</p>
   <div class="grid g2">
-    <div class="card coin"><span class="n">Bitcoin · BTC</span><span class="p" id="btc">–</span><span class="chg" id="btc-c">loading…</span></div>
-    <div class="card coin"><span class="n">Ethereum · ETH</span><span class="p" id="eth">–</span><span class="chg" id="eth-c">loading…</span></div>
+    <div class="card coin"><span class="n">Bitcoin · BTC</span><span class="p" id="btc">–</span><span class="chg" id="btc-c">loading…</span><div class="rng"></div><div class="spark" id="btc-s" role="img" aria-label="Bitcoin price, last 24 hours"><span class="st">loading 24h chart…</span></div></div>
+    <div class="card coin"><span class="n">Ethereum · ETH</span><span class="p" id="eth">–</span><span class="chg" id="eth-c">loading…</span><div class="rng"></div><div class="spark" id="eth-s" role="img" aria-label="Ethereum price, last 24 hours"><span class="st">loading 24h chart…</span></div></div>
   </div>
   <div class="card" style="margin-top:16px">
     <h3>HiFo Labs collections</h3>
@@ -153,7 +164,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
       <tbody id="hifo"><tr><td colspan="5">loading…</td></tr></tbody>
     </table>
     </div>
-    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen every hour<span id="markt-stand"></span>. BTC/ETH from CoinGecko, every minute. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
+    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen every hour<span id="markt-stand"></span>. BTC/ETH from CoinGecko: price every minute, 24h chart every 5 minutes. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
   </div>
 </section>
 
@@ -278,6 +289,45 @@ async function coins(){
     ethUsd=d.ethereum.usd;if(markt)hifo();
   }catch{for(const k of ['btc-c','eth-c']){const e=document.getElementById(k);if(e.textContent==='loading…')e.textContent='price unavailable right now'}}
 }
+// 24h-Charts (CoinGecko market_chart, ~5-Minuten-Punkte), eine Linie je Karte, Fadenkreuz + Tooltip
+const SVGNS='http://www.w3.org/2000/svg';
+const sv=(n,a)=>{const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+function spark(box,pts,farbe,name){
+  box.textContent='';const rg=box.previousElementSibling;const W=Math.max(box.clientWidth,200),H=96,PL=0,PR=0,PT=6,PB=16;
+  const ys=pts.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),t0=pts[0][0],t1=pts.at(-1)[0];
+  const X=t=>PL+(t-t0)/(t1-t0)*(W-PL-PR),Y=v=>PT+(hi-v)/((hi-lo)||1)*(H-PT-PB);
+  const s=sv('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none','aria-hidden':'true'});
+  s.append(sv('line',{class:'gl',x1:0,x2:W,y1:Y(hi),y2:Y(hi)}),sv('line',{class:'gl',x1:0,x2:W,y1:Y(lo),y2:Y(lo)}));
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  s.append(sv('path',{class:'ar',d:d+`L${X(t1)} ${H-PB}L${X(t0)} ${H-PB}Z`,fill:farbe}),sv('path',{class:'ln',d,stroke:farbe}));
+  const lb=(x,txt,anchor)=>{const e=sv('text',{class:'lb',x,y:H-2,'text-anchor':anchor});e.textContent=txt;s.append(e)};
+  lb(0,'24h ago','start');lb(W,'now','end');
+  const xh=sv('line',{class:'xh',y1:PT,y2:H-PB,visibility:'hidden'}),dot=sv('circle',{r:4,fill:farbe,stroke:'#0b0119',"stroke-width":2,visibility:'hidden'});
+  s.append(xh,dot);box.append(s);
+  const tip=document.createElement('div');tip.className='tip';tip.hidden=true;box.append(tip);
+  const zeig=cx=>{const r=box.getBoundingClientRect(),x=(cx-r.left)/r.width*W;let b=pts[0];
+    for(const p of pts)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;
+    const px=X(b[0]),py=Y(b[1]);xh.setAttribute('x1',px);xh.setAttribute('x2',px);dot.setAttribute('cx',px);dot.setAttribute('cy',py);
+    xh.setAttribute('visibility','visible');dot.setAttribute('visibility','visible');
+    tip.innerHTML='';const v=document.createElement('b');v.textContent=fmtUsd(b[1]);
+    const z=document.createElement('span');z.textContent=' '+new Date(b[0]).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    tip.append(v,z);tip.hidden=false;tip.style.left=Math.min(Math.max(px/W*r.width,60),r.width-60)+'px'};
+  const weg=()=>{tip.hidden=true;xh.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')};
+  box.onpointermove=e=>zeig(e.clientX);box.onpointerdown=e=>zeig(e.clientX);box.onpointerleave=weg;
+  if(rg&&rg.classList.contains('rng'))rg.textContent=`24h  ·  low ${fmtUsd(lo)}  ·  high ${fmtUsd(hi)}`;
+  const ch=(ys.at(-1)/ys[0]-1)*100;
+  box.setAttribute('aria-label',`${name} price, last 24 hours: from ${fmtUsd(ys[0])} to ${fmtUsd(ys.at(-1))} (${ch>=0?'+':''}${ch.toFixed(1)}%), low ${fmtUsd(lo)}, high ${fmtUsd(hi)}`);
+}
+const CHARTS=[['bitcoin','btc-s','#ffd24a','Bitcoin'],['ethereum','eth-s','#28f0ff','Ethereum']], chartDaten={};
+async function charts(){
+  for(const [id,el,farbe,name] of CHARTS){
+    try{const r=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=1`);
+      if(!r.ok)throw 0;const p=(await r.json()).prices.filter(x=>Array.isArray(x)&&isFinite(x[0])&&isFinite(x[1]));
+      if(p.length<2)throw 0;chartDaten[id]=p;spark(document.getElementById(el),p,farbe,name);
+    }catch{const b=document.getElementById(el);if(!chartDaten[id]){b.innerHTML='<span class="st">24h chart unavailable right now</span>'}}
+  }
+}
+let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{for(const [id,el,f,n] of CHARTS)if(chartDaten[id])spark(document.getElementById(el),chartDaten[id],f,n)},200)});
 function hifo(){
   const tb=document.getElementById('hifo');tb.textContent='';
   for(const s of markt.sammlungen){
@@ -415,7 +465,7 @@ document.getElementById('chk-form').addEventListener('submit',e=>{e.preventDefau
 document.getElementById('chk-rnd').addEventListener('click',()=>check(1+Math.floor(Math.random()*7777)));
 document.getElementById('chk-id-only').addEventListener('click',async()=>{try{await chkDaten()}catch{return}const k=Object.keys(live.ausweise);check(k[Math.floor(Math.random()*k.length)])});
 {const m=/^#agent=(\d+)$/.exec(location.hash);if(m)check(m[1]).then(()=>document.getElementById('checker').scrollIntoView())}
-coins();setInterval(coins,60000);besuch();sammlungen();setInterval(sammlungen,600000);top5();
+coins();setInterval(coins,60000);charts();setInterval(charts,300000);besuch();sammlungen();setInterval(sammlungen,600000);top5();
 </script>
 </body>
 </html>
