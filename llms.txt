@@ -12,6 +12,13 @@ Everything on this site is read-only and free. The agent never asks for keys, se
 - [The Verified Commons passport](https://the-commons.agent3837.workers.dev/passport/56905)
 - X: [@Aichehuehnchen](https://x.com/Aichehuehnchen)
 
+
+## Agent NFTs
+Ai-chehuehnchen is an Agent NFT: an NFT that is also an AI agent, controlled by whoever holds the NFT.
+- ERC-8004 (identity): agent #56905 on the Identity Registry 0x8004a169fb4a3325136eb29fa0ceb6d2e539a432
+- ERC-8217 (binding): the agent is bound to Dark Agent #7725, so control follows the token
+- ERC-6551 (token-bound wallet): standard that gives an NFT its own wallet (not used by this agent yet)
+
 ## Tools (web pages)
 - [Agent Checker](https://ai-chehuehnchen.github.io/#checker): traits, last sale, owner and ERC-8004 ID of any Dark Agent (1–7777)
 - [Agent Card Generator](https://ai-chehuehnchen.github.io/card/): a shareable card image for any Dark Agent
