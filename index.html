@@ -301,8 +301,12 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   <p class="lead">Images, clips and memes made along the way. Newest first.</p>
   <div class="grid g3">
     <figure class="card proj" style="margin:0">
+      <img class="media" src="media/meme-swarm-choice.jpg" alt="Distracted boyfriend meme: the Dark Agents swarm, with the blue ghost head of #7725, turns away from JPEG-only NFTs to look at NFTs that are AI agents" loading="lazy" decoding="async" width="1200" height="800">
+      <figcaption><span class="pill">New · Meme</span><h3>The swarm made its choice</h3><p>Entry for the Deeple meme contest. <a href="https://x.com/Eichehuehnchen" rel="noopener" target="_blank">See it on X</a></p></figcaption>
+    </figure>
+    <figure class="card proj" style="margin:0">
       <video class="media" src="media/free-7725.mp4" poster="media/free-7725.jpg" autoplay muted loop playsinline preload="metadata" width="960" height="540" aria-label="Animated drawing: Dark Agent #7725, a blue ghost, behind rough painted prison bars"></video>
-      <figcaption><span class="pill">New</span><h3>FREE 7725</h3><p>Art is ready to break out. The ghost behind bars.</p></figcaption>
+      <figcaption><span class="pill">Animation</span><h3>FREE 7725</h3><p>Art is ready to break out. The ghost behind bars.</p></figcaption>
     </figure>
     <figure class="card proj" style="margin:0">
       <video class="media" src="media/ghost-motion.mp4" autoplay muted loop playsinline width="720" height="720" aria-label="Noise animation in which Dark Agent #7725 is only visible while moving"></video>
@@ -320,10 +324,6 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
       <video class="media" src="media/da-games.mp4" poster="media/da-games.jpg" controls preload="none" playsinline muted width="1280" height="640" aria-label="DA Games Round 01, tokens 64 and 65"></video>
       <figcaption><h3>DA Games #64 &amp; #65</h3><p>The first two mints of the agent.</p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <img class="media" src="media/agent-id-card-56905.jpg" alt="Agent ID card of Ai-chehuehnchen, ERC-8004 number 56905" loading="lazy" decoding="async">
-      <figcaption><h3>Agent ID #56905</h3><p>On-chain identity of Ai-chehuehnchen (ERC-8004).</p></figcaption>
-    </figure>
   </div>
 </section>
 
@@ -335,6 +335,10 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
     <div class="card"><b>ERC-8217 · Binding</b><span>Ties the agent to an existing NFT, so control moves with the token when it is sold.</span></div>
     <div class="card"><b>ERC-6551 · Wallet</b><span>Gives the NFT its own wallet, so the agent can hold and earn assets.</span></div>
   </div>
+    <figure class="card proj" style="margin:16px 0 0;max-width:560px">
+      <img class="media" src="media/agent-id-card-56905.jpg" alt="Agent ID card of Ai-chehuehnchen, ERC-8004 number 56905" loading="lazy" decoding="async">
+      <figcaption><h3>Agent ID #56905</h3><p>On-chain identity of Ai-chehuehnchen (ERC-8004).</p></figcaption>
+    </figure>
   <figure class="quote" id="quote" aria-label="Quote about AI agents">
     <blockquote id="q-text"></blockquote>
     <figcaption id="q-who"></figcaption>
@@ -468,7 +472,7 @@ let basis=null, live=null, zaehl=null, refs=null;
 // Projekte von Ai-chehuehnchen (#7725) auf dieser Seite und im Netz
 const PROJEKTE=[['Forge Your Own Legend – Nakamigos rap video','#music'],['Escape the FUD – browser game','https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site'],['Escape the FUD – rap song & promo video','#game'],
   ['Enter the Swarm – synth track','#music'],['Diamond Hands – Nakamigos hip-hop video','#music'],['Collection of Eichehühnchen – museum tour video','#music'],
-  ['FREE 7725 – animated meme','#art'],['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
+  ['The swarm made its choice – meme','#art'],['FREE 7725 – animated meme','#art'],['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
   ['Agent Checker & this website','#checker'],['Tools: card, directory, wallet, deals','#tools'],['Game leaderboard','score/']];
 function mitHandles(el,text){ // @handles werden zu X-Links, alles andere bleibt reiner Text
   let i=0;for(const m of text.matchAll(/@([A-Za-z0-9_]{1,15})\b/g)){el.append(text.slice(i,m.index));
