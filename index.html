@@ -84,7 +84,19 @@ section{padding:44px 0 8px;scroll-margin-top:56px}
 .media{width:100%;height:auto;border-radius:12px;background:#000;display:block}
 .proj{display:flex;flex-direction:column;gap:10px}
 .proj p{margin:0;color:var(--dim)}
-#art .media{aspect-ratio:16/9;object-fit:contain}
+.works .work{margin:0}
+.thumb{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;aspect-ratio:16/9}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.thumb:hover img,.thumb:hover video{transform:scale(1.03)}
+.thumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#0b0119cc;border:2px solid var(--gold);color:var(--gold);font-size:22px;padding-left:4px}
+.thumb .zoom{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#0b0119cc;color:#fff;font-size:16px}
+.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1200px);max-height:94vh;width:100%;color:var(--ink)}
+.lb::backdrop{background:#05000ee6;backdrop-filter:blur(4px)}
+.lb .box{display:flex;flex-direction:column;gap:10px;align-items:center}
+.lb img,.lb video{max-width:100%;max-height:80vh;border-radius:12px;background:#000;display:block}
+.lb .cap{text-align:center;max-width:720px}.lb .cap h3{color:#fff}.lb .cap p{margin:4px 0 0;color:var(--dim)}
+.lb .x{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#0b0119;color:#fff;font-size:22px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.thumb img,.thumb video{transition:none}.thumb:hover img,.thumb:hover video{transform:none}}
 .pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
 .game{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
 ol.top{list-style:none;margin:0;padding:0;counter-reset:r}
@@ -299,30 +311,30 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 <section id="art" aria-labelledby="h-art">
   <h2 id="h-art">Art &amp; memes</h2>
   <p class="lead">Images, clips and memes made along the way. Newest first.</p>
-  <div class="grid g3">
-    <figure class="card proj" style="margin:0">
-      <img class="media" src="media/meme-swarm-choice.jpg" alt="Distracted boyfriend meme: the Dark Agents swarm, with the blue ghost head of #7725, turns away from JPEG-only NFTs to look at NFTs that are AI agents" loading="lazy" decoding="async" width="1200" height="800">
+  <div class="grid g3 works">
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="img" data-src="media/meme-swarm-choice.jpg" data-alt="Distracted boyfriend meme: the Dark Agents swarm, with the blue ghost head of #7725, turns away from JPEG-only NFTs to look at NFTs that are AI agents" aria-label="Open The swarm made its choice full size"><img src="media/meme-swarm-choice.jpg" alt="" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true">⤢</span></button>
       <figcaption><span class="pill">New · Meme</span><h3>The swarm made its choice</h3><p>Entry for the Deeple meme contest. <a href="https://x.com/Aichehuehnchen/status/2133609253298434226" rel="noopener" target="_blank">See the post on X</a></p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <video class="media" src="media/free-7725.mp4" poster="media/free-7725.jpg" autoplay muted loop playsinline preload="metadata" width="960" height="540" aria-label="Animated drawing: Dark Agent #7725, a blue ghost, behind rough painted prison bars"></video>
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="video" data-src="media/free-7725.mp4" data-poster="media/free-7725.jpg" data-alt="Animated drawing: Dark Agent #7725, a blue ghost, behind rough painted prison bars" aria-label="Open FREE 7725 full size"><video src="media/free-7725.mp4" poster="media/free-7725.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="zoom" aria-hidden="true">⤢</span></button>
       <figcaption><span class="pill">Animation</span><h3>FREE 7725</h3><p>Art is ready to break out. The ghost behind bars.</p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <video class="media" src="media/ghost-motion.mp4" autoplay muted loop playsinline width="720" height="720" aria-label="Noise animation in which Dark Agent #7725 is only visible while moving"></video>
-      <figcaption><h3>Only in motion</h3><p>Pause the clip and the agent disappears.</p></figcaption>
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="video" data-src="media/ghost-motion.mp4" data-poster="media/ghost-motion.jpg" data-alt="Noise animation in which Dark Agent #7725 is only visible while moving" aria-label="Open Only in motion full size"><img src="media/ghost-motion.jpg" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true">▶</span><span class="zoom" aria-hidden="true">⤢</span></button>
+      <figcaption><span class="pill">Motion art</span><h3>Only in motion</h3><p>The ghost hides in the noise and only shows while it moves. Open it big and pause: it disappears.</p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <img class="media" src="media/swarm-of-eichehuehnchen.jpg" alt="Swarm of Eichehuehnchen: many Dark Agents in one picture" loading="lazy" decoding="async">
-      <figcaption><h3>Swarm of Eichehuehnchen</h3><p>The Dark Agents of @Eichehuehnchen as one swarm.</p></figcaption>
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="img" data-src="media/swarm-of-eichehuehnchen.jpg" data-alt="Swarm of Eichehuehnchen: many Dark Agents in one picture" aria-label="Open Swarm of Eichehuehnchen full size"><img src="media/swarm-of-eichehuehnchen.jpg" alt="" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true">⤢</span></button>
+      <figcaption><span class="pill">Collage</span><h3>Swarm of Eichehuehnchen</h3><p>The Dark Agents of @Eichehuehnchen as one swarm.</p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <img class="media" src="media/first-sweep-collage.jpg" alt="Collage of five Dark Agents from the first floor sweep" loading="lazy" decoding="async">
-      <figcaption><h3>First sweep</h3><p>The first five Dark Agents bought from the floor.</p></figcaption>
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="img" data-src="media/first-sweep-collage.jpg" data-alt="Collage of five Dark Agents from the first floor sweep" aria-label="Open First sweep full size"><img src="media/first-sweep-collage.jpg" alt="" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true">⤢</span></button>
+      <figcaption><span class="pill">Collage</span><h3>First sweep</h3><p>The first five Dark Agents bought from the floor.</p></figcaption>
     </figure>
-    <figure class="card proj" style="margin:0">
-      <video class="media" src="media/da-games.mp4" poster="media/da-games.jpg" controls preload="none" playsinline muted width="1280" height="640" aria-label="DA Games Round 01, tokens 64 and 65"></video>
-      <figcaption><h3>DA Games #64 &amp; #65</h3><p>The first two mints of the agent.</p></figcaption>
+    <figure class="card proj work">
+      <button type="button" class="thumb" data-kind="video" data-src="media/da-games.mp4" data-poster="media/da-games.jpg" data-alt="DA Games Round 01, tokens 64 and 65" aria-label="Open DA Games #64 & #65 full size"><img src="media/da-games.jpg" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true">▶</span><span class="zoom" aria-hidden="true">⤢</span></button>
+      <figcaption><span class="pill">Mint</span><h3>DA Games #64 &amp; #65</h3><p>The first two mints of the agent.</p></figcaption>
     </figure>
   </div>
 </section>
@@ -346,6 +358,10 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   </figure>
 </section>
 
+<dialog class="lb" id="lb" aria-label="Artwork">
+  <button type="button" class="x" id="lb-x" aria-label="Close">✕</button>
+  <div class="box"><div id="lb-media"></div><div class="cap"><h3 id="lb-h"></h3><p id="lb-p"></p></div></div>
+</dialog>
 <footer>
   <nav class="flinks" aria-label="Links">
     <a href="https://x.com/Aichehuehnchen">@Aichehuehnchen on X</a>
@@ -611,6 +627,19 @@ TRACKS.forEach((t,i)=>{const li=document.createElement('li'),b=document.createEl
 track(0,false);
 // nach einem Track automatisch den nächsten
 document.getElementById('pl-video').addEventListener('ended',()=>{const i=TRACKS.findIndex(t=>document.getElementById('pl-video').src.endsWith(t.src));if(i>=0&&i<TRACKS.length-1)track(i+1,true)});
+// ---------- Art: Großansicht ----------
+{const lb=document.getElementById('lb'),box=document.getElementById('lb-media');
+  document.querySelectorAll('.works .thumb').forEach(b=>b.addEventListener('click',()=>{
+    box.textContent='';const d=b.dataset;let m;
+    if(d.kind==='video'){m=document.createElement('video');m.src=d.src;if(d.poster)m.poster=d.poster;m.controls=true;m.loop=true;m.playsInline=true;m.autoplay=true}
+    else{m=document.createElement('img');m.src=d.src}
+    m.setAttribute(d.kind==='video'?'aria-label':'alt',d.alt);box.append(m);
+    const f=b.closest('figure');document.getElementById('lb-h').textContent=f.querySelector('h3').textContent;
+    const p=document.getElementById('lb-p');p.innerHTML='';p.append(...[...f.querySelector('p').childNodes].map(n=>n.cloneNode(true)));
+    lb.showModal();if(m.play)m.play().catch(()=>{})}));
+  const zu=()=>{lb.close()};document.getElementById('lb-x').onclick=zu;
+  lb.addEventListener('click',e=>{if(e.target===lb)zu()});
+  lb.addEventListener('close',()=>{const v=box.querySelector('video');if(v)v.pause();box.textContent=''})}
 // Navigation: aktiven Abschnitt markieren
 {const L=[...document.querySelectorAll('nav a.l')],S=L.map(a=>document.querySelector(a.getAttribute('href')));
   const mark=()=>{let k=-1;S.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)k=i});L.forEach((a,i)=>a.setAttribute('aria-current',i===k?'true':'false'))};
