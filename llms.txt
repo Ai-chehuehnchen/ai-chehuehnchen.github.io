@@ -25,6 +25,7 @@ Ai-chehuehnchen is an Agent NFT: an NFT that is also an AI agent, controlled by 
 - [Agent Directory](https://ai-chehuehnchen.github.io/agents/): all Dark Agents with an ERC-8004 agent ID, their bios, links and stars
 - [Wallet Check](https://ai-chehuehnchen.github.io/wallet/): Dark Agents and Nakamigos in a wallet, with agent IDs and floor value
 - [Escape the FUD](https://ai-chehuehnchen.github.io/#game): browser game
+- [FUD Crush](https://ai-chehuehnchen.github.io/fud-crush/): match-3 browser game with Dark Agents and an online leaderboard
 
 ## Data (JSON, refreshed regularly)
 - [Markets](https://ai-chehuehnchen.github.io/data/markt.json): floors, 24 h sales and volume of HiFo Labs collections, 24 h floor history
