@@ -477,11 +477,11 @@ async function sammlungen(){
 async function top5fc(){
   const ol=document.getElementById('top5-fc');
   try{
-    const r=await fetch('https://joivqdwmeunoepfalkya.supabase.co/rest/v1/fud_crush_scores?select=player_id,name,score&order=score.desc&limit=60',{headers:{apikey:SB_KEY}});
-    if(!r.ok)throw 0;const seen=new Set(),d=[];for(const x of await r.json()){if(seen.has(x.player_id))continue;seen.add(x.player_id);d.push(x);if(d.length>=5)break}
+    const r=await fetch('https://joivqdwmeunoepfalkya.supabase.co/rest/v1/fud_crush_scores?select=name,score,lvl&order=score.desc,id.asc&limit=5',{headers:{apikey:SB_KEY}});
+    if(!r.ok)throw 0;const d=await r.json();
     ol.textContent='';
     if(!d.length){const li=document.createElement('li');li.innerHTML='<span class="nm">No scores yet – be the first!</span><b></b>';ol.append(li)}
-    for(const x of d){const li=document.createElement('li');const n=document.createElement('span');n.className='nm';n.textContent=x.name;
+    for(const x of d){const li=document.createElement('li');const n=document.createElement('span');n.className='nm';n.textContent=x.name+' · Level '+x.lvl;
       const b=document.createElement('b');b.textContent=Number(x.score).toLocaleString('en-US');li.append(n,b);ol.append(li)}
   }catch{ol.innerHTML='<li><span class="nm">Leaderboard unavailable right now.</span><b></b></li>'}
 }

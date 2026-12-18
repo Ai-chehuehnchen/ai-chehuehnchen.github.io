@@ -76,7 +76,7 @@ aside{display:grid;gap:12px}
 .lb li.empty{display:block;color:var(--dim);background:none}
 .lb .rk{font:400 18px "Lilita One",sans-serif;color:var(--dim)}
 .lb li:nth-child(1) .rk{color:#ffd23f}.lb li:nth-child(2) .rk{color:#d9e4ec}.lb li:nth-child(3) .rk{color:#e3a06b}
-.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.lb .nm small{display:block;color:var(--dim);font-size:12px;font-weight:600}
 .lb .pt{font-weight:800}.lb .pt small{display:block;color:#ffd23f;font-size:12px;text-align:end}
 .note{color:var(--dim);font-size:14px;margin:8px 0 0}
 .np{margin:0 0 10px;font-weight:800;color:var(--acc);min-height:1.45em}
@@ -110,10 +110,10 @@ aside{display:grid;gap:12px}
 <div class="card"><h2>Goal</h2><div class="goals" id="goals"></div></div>
 <div class="card"><h2>Level</h2><div class="levels" id="levels"></div></div>
 <div class="card"><h2>Leaderboard</h2>
-<p class="me" id="me">Your total: 0 points</p>
+<p class="me" id="me">Finish a round to get on the board.</p>
 <form id="nf" class="nf"><label for="nick">Player name</label><div class="row"><input id="nick" maxlength="16" placeholder="e.g. GhostRunner" autocomplete="nickname"><button id="nsave">Save</button></div></form>
 <ol class="lb" id="lb"><li class="empty">Loading the leaderboard…</li></ol>
-<p class="note" id="lbnote">Your total is the sum of your best score in every level you have cleared. Players from the claude.ai version join this board every 4 hours.</p></div>
+<p class="note" id="lbnote">Every finished round counts. Players from the website and from claude.ai share this board (updated every 4 hours).</p></div>
 <div class="card"><h2>Now playing</h2><p class="np" id="np">Tap the board to start the music</p><div class="row"><button id="prev" aria-label="Previous song">Prev</button><button id="next" aria-label="Next song">Next</button></div></div>
 <div class="card"><h2>Power-ups</h2>
 <ul class="how">
@@ -280,9 +280,9 @@ function check(){if(met()&&(G.moves===0||G.score>=LEVELS[G.n].s*2)||met()&&G.mov
  if(met()&&G.moves>0){ // goals reached: remaining moves become bonus points instantly
   G.score+=G.moves*250;floatTxt(2,2,'Bonus +'+G.moves*250);G.moves=0;hud();return win()}
  if(G.moves<=0)lose()}
-function win(){G.done=true;const s=stars();save.st[G.n]=Math.max(save.st[G.n]||0,s);save.best=save.best||{};save.best[G.n]=Math.max(save.best[G.n]||0,G.score);save.u=Math.max(save.u,Math.min(LEVELS.length,G.n+2));store();hud();snap();pushScore();beep(660,.15);setTimeout(()=>beep(880,.2),150);
+function win(){G.done=true;const s=stars();save.st[G.n]=Math.max(save.st[G.n]||0,s);save.best=save.best||{};save.best[G.n]=Math.max(save.best[G.n]||0,G.score);save.u=Math.max(save.u,Math.min(LEVELS.length,G.n+2));store();hud();snap();roundDone(s);beep(660,.15);setTimeout(()=>beep(880,.2),150);
  show(G.n===LEVELS.length-1?'Lab saved!':'Level complete!','★'.repeat(s)+'☆'.repeat(3-s),`${G.score.toLocaleString('en-US')} points`,G.n<LEVELS.length-1)}
-function lose(){G.done=true;snap();beep(160,.3);show('Out of moves','',`${LEVELS[G.n].txt}: the goal is not reached yet. Give it another go.`,false)}
+function lose(){G.done=true;snap();roundDone(0);beep(160,.3);show('Out of moves','',`${LEVELS[G.n].txt}: the goal is not reached yet. Give it another go.`,false)}
 function show(t,s,p,next){$('dt').textContent=t;$('ds').textContent=s;$('dp').textContent=p;$('d1').style.display=next?'':'none';$('dlg').classList.add('on');(next?$('d1'):$('d2')).focus()}
 const when=f=>busy?setTimeout(()=>when(f),100):f();
 $('d1').onclick=()=>{$('dlg').classList.remove('on');newLevel(G.n+1)};
@@ -308,34 +308,37 @@ $('next').onclick=()=>{started=true;playSong(si+1)};$('prev').onclick=()=>{start
 setMusBtn();
 
 
-// ---------- online leaderboard (website: Supabase, add and read only) ----------
+// ---------- online leaderboard (website: Supabase, add and read only): every finished round ----------
 const SB_URL='https://joivqdwmeunoepfalkya.supabase.co',SB_KEY='sb_publishable_v3zd-ZiVHc3DmZZg9lD4IQ_odFNMzwZ';
 const hdr=()=>{const h={apikey:SB_KEY};if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;return h};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const total=()=>Object.values(save.best||{}).reduce((a,b)=>a+(+b||0),0);
-const starSum=()=>Object.values(save.st||{}).reduce((a,b)=>a+(+b||0),0);
 const okName=n=>/^[\p{L}\p{N} ._-]{2,16}$/u.test(n);
-if(!/^[A-Za-z0-9]{12}$/.test(save.pid||'')){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));save.pid=[...r].map(x=>c[x%c.length]).join('');store()}
-const me=save.pid;let mine=save.sent||null,writing=Promise.resolve(),rows=[];
-function showMe(){$('me').textContent=`Your total: ${total().toLocaleString('en-US')} points · ${starSum()} ${starSum()===1?'star':'stars'}`}
+const myBest=()=>(save.rb&&save.rb.score)?save.rb:null;
+let rows=[];
+function showMe(){const b=myBest();$('me').textContent=b?`Your best round: ${b.score.toLocaleString('en-US')} points · Level ${b.lvl}`:'Finish a round to get on the board.'}
 function renderLB(){const ol=$('lb');
- if(!rows.length){ol.innerHTML='<li class="empty">No scores yet. Clear a level to be the first.</li>';return}
- ol.innerHTML=rows.map((r,i)=>`<li class="${r.id===me?'mine':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="pt">${esc(r.score.toLocaleString('en-US'))}<small>${'★'.repeat(Math.min(30,r.stars))||'&nbsp;'}</small></span></li>`).join('')}
-async function loadLB(){try{const r=await fetch(SB_URL+'/rest/v1/fud_crush_scores?select=player_id,name,score,stars&order=score.desc,id.asc&limit=200',{headers:hdr()});
-  if(!r.ok)throw 0;const seen=new Set();rows=[];
-  for(const v of await r.json()){if(seen.has(v.player_id))continue;seen.add(v.player_id);rows.push({id:v.player_id,name:String(v.name||'Agent').slice(0,16),score:Math.max(0,Math.floor(+v.score||0)),stars:Math.max(0,Math.floor(+v.stars||0))});if(rows.length>=25)break}
-  renderLB()}catch(e){if(!rows.length)$('lb').innerHTML='<li class="empty">The leaderboard could not load right now.</li>'}}
-function pushScore(){showMe();const name=($('nick').value||'').trim();
- if(!okName(name)){if(total()>0)$('lbnote').textContent='Pick a player name to put your score on the leaderboard.';return}
- const doc={player_id:me,name,score:total(),stars:starSum(),lvl:Math.min(save.u,LEVELS.length)};
- if(mine&&mine.name===doc.name&&mine.score>=doc.score&&mine.stars>=doc.stars)return;
- save.nick=name;store();
- if(doc.score<=0){$('lbnote').textContent='Name saved. Clear a level to get on the board.';return}
- writing=writing.then(()=>fetch(SB_URL+'/rest/v1/fud_crush_scores',{method:'POST',headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(doc)}))
-  .then(r=>{if(!r.ok)throw 0;mine=doc;save.sent=doc;store();$('lbnote').textContent='Score saved to the leaderboard.';loadLB()})
-  .catch(()=>{$('lbnote').textContent='Could not save your score right now. It is kept and sent with your next win.'})}
-$('nf').addEventListener('submit',e=>{e.preventDefault();const n=$('nick').value.trim();if(!okName(n)){$('lbnote').textContent='Use 2 to 16 letters, numbers, spaces, dots, dashes or underscores.';return}save.nick=n;store();pushScore()});
-$('nick').value=save.nick||'';showMe();loadLB().then(pushScore);setInterval(()=>{if(!document.hidden)loadLB()},60000);
+ if(!rows.length){ol.innerHTML='<li class="empty">No rounds yet. Finish a level to be the first.</li>';return}
+ ol.innerHTML=rows.map((r,i)=>`<li class="${r.mine?'mine':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<small>Level ${r.lvl}</small></span><span class="pt">${esc(r.score.toLocaleString('en-US'))}<small>${'★'.repeat(Math.min(3,r.stars))||'–'}</small></span></li>`).join('')}
+function roundDone(stars){if(G.score<1)return;const r={score:Math.floor(G.score),stars,lvl:G.n+1,at:Date.now()};
+ if(!myBest()||r.score>save.rb.score)save.rb={score:r.score,lvl:r.lvl};
+ save.pend=(save.pend||[]).concat(r).slice(-30);store();showMe();sendRounds()}
+$('nf').addEventListener('submit',e=>{e.preventDefault();const n=$('nick').value.trim();if(!okName(n)){$('lbnote').textContent='Use 2 to 16 letters, numbers, spaces, dots, dashes or underscores.';return}save.nick=n;store();$('lbnote').textContent='Name saved.';sendRounds()});
+$('nick').value=save.nick||'';showMe();
+
+if(!/^[A-Za-z0-9]{12}$/.test(save.pid||'')){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));save.pid=[...r].map(x=>c[x%c.length]).join('');store()}
+const me=save.pid;let writing=Promise.resolve();
+async function loadLB(){try{const r=await fetch(SB_URL+'/rest/v1/fud_crush_scores?select=player_id,name,score,stars,lvl&order=score.desc,id.asc&limit=25',{headers:hdr()});
+  if(!r.ok)throw 0;rows=(await r.json()).map(v=>({name:String(v.name||'Agent').slice(0,16),score:Math.max(0,Math.floor(+v.score||0)),stars:Math.max(0,Math.min(3,Math.floor(+v.stars||0))),lvl:Math.floor(+v.lvl||1),mine:v.player_id===me}));renderLB()}
+ catch(e){if(!rows.length)$('lb').innerHTML='<li class="empty">The leaderboard could not load right now.</li>'}}
+function sendRounds(){const name=(save.nick||'').trim();
+ if(!(save.pend||[]).length)return;
+ if(!okName(name)){$('lbnote').textContent='Pick a player name to put your rounds on the leaderboard.';return}
+ writing=writing.then(async()=>{const pend=(save.pend||[]).slice();if(!pend.length)return;
+   const r=await fetch(SB_URL+'/rest/v1/fud_crush_scores',{method:'POST',headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},
+     body:JSON.stringify(pend.map(x=>({player_id:me,name,score:x.score,stars:x.stars,lvl:x.lvl})))});
+   if(!r.ok)throw 0;save.pend=(save.pend||[]).filter(x=>!pend.includes(x));store();$('lbnote').textContent='Round saved to the leaderboard.';loadLB()})
+  .catch(()=>{$('lbnote').textContent='Could not save right now. Your rounds are kept and sent with your next round.'})}
+loadLB().then(sendRounds);setInterval(()=>{if(!document.hidden)loadLB()},60000);
 
 // ---------- no zoom on phones (pinch, double tap) ----------
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
