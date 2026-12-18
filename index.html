@@ -489,8 +489,8 @@ async function top5(){
   const K=SB_KEY;
   const ol=document.getElementById('top5');
   try{
-    const r=await fetch('https://joivqdwmeunoepfalkya.supabase.co/rest/v1/scores?select=name,agent,score&order=score.desc&limit=60',{headers:{apikey:K,Authorization:'Bearer '+K}});
-    if(!r.ok)throw 0;const seen=new Set(),d=[];for(const x of await r.json()){const k=x.name+'|'+x.agent;if(seen.has(k))continue;seen.add(k);d.push(x);if(d.length>=5)break}ol.textContent='';
+    const r=await fetch('https://joivqdwmeunoepfalkya.supabase.co/rest/v1/scores?select=name,agent,score&order=score.desc&limit=5',{headers:{apikey:K,Authorization:'Bearer '+K}});
+    if(!r.ok)throw 0;const d=await r.json();ol.textContent='';
     if(!d.length){const li=document.createElement('li');li.innerHTML='<span class="nm">No scores yet – be the first!</span><b></b>';ol.append(li)}
     for(const x of d){const li=document.createElement('li');const n=document.createElement('span');n.className='nm';n.textContent=x.name+' · Agent #'+x.agent;
       const b=document.createElement('b');b.textContent=x.score.toLocaleString('en-US');li.append(n,b);ol.append(li)}
