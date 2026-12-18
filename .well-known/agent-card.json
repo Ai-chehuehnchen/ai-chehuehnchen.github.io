@@ -73,22 +73,9 @@
       ]
     },
     {
-      "id": "deals",
-      "name": "Deals Board",
-      "description": "Rare traits listed close to the floor, Dark Agents and Nakamigos, hourly.",
-      "tags": [
-        "market",
-        "opensea"
-      ],
-      "examples": [
-        "https://ai-chehuehnchen.github.io/deals/",
-        "https://ai-chehuehnchen.github.io/data/deals.json"
-      ]
-    },
-    {
       "id": "market-data",
       "name": "HiFo Labs market data",
-      "description": "Floors, sales and volume of HiFo Labs collections with 24 h history, hourly JSON.",
+      "description": "Floors, sales and volume of HiFo Labs collections with 24 h history, JSON.",
       "tags": [
         "market",
         "json"

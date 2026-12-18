@@ -1,4 +1,4 @@
-/* Gemeinsames Aussehen der Tool-Seiten (card, agents, wallet, deals, trader, wish) */
+/* Gemeinsames Aussehen der Tool-Seiten (card, agents, wallet, trader, wish) */
 :root{--bg:#0b0119;--card:#170630cc;--line:#ff3cc855;--pink:#ff3cc8;--cyan:#28f0ff;--gold:#ffd24a;--ink:#f3e9ff;--dim:#bba9dd;--up:#4dff9a;--down:#ff6b8b}
 *{box-sizing:border-box}
 html{background:#0b0119}

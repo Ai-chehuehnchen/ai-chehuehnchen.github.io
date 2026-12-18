@@ -108,7 +108,7 @@ async function pruefe(eingabe){
       im.onerror=()=>im.replaceWith(el('div',{class:'ph',textContent:'NAKA'}));
       nb.append(el('a',{class:'nft naka',href:'https://opensea.io/assets/ethereum/'+NAKA+'/'+id,target:'_blank',rel:'noopener'},im,el('span',{textContent:'#'+id})))}
     document.getElementById('nk-n').textContent=nk.length?(nk.length>200?'Showing 200 of '+nk.length+'. ':'')+'Floor '+eth(fNk)+' each. Tap one to open it on OpenSea.':'No Nakamigos in this wallet.';
-    document.getElementById('stand').textContent='Ownership read live from Ethereum. Floors from OpenSea, refreshed hourly'+(markt?' (last '+datum(markt.stand)+')':'')+'. Floor value = number of NFTs × collection floor, not a price anyone has to pay.';
+    document.getElementById('stand').textContent='Ownership read live from Ethereum. Floors from OpenSea, refreshed regularly'+(markt?' (last '+datum(markt.stand)+')':'')+'. Floor value = number of NFTs × collection floor, not a price anyone has to pay.';
     erg.hidden=false;msg.textContent='';history.replaceState(null,'','#'+(eingabe.toLowerCase().endsWith('.eth')?eingabe.toLowerCase():adr));
   }catch(e){msg.textContent='Ethereum could not be read right now. Please try again in a minute.';msg.className='msg err'}
   finally{laeuft=false;document.getElementById('go').disabled=false}

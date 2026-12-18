@@ -234,7 +234,6 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
     <a class="tile t-cyan" href="#checker"><span class="ico" aria-hidden="true">🔍</span><b>Agent Checker</b><span>Traits, owner and agent ID of any Dark Agent.</span></a>
     <a class="tile t-pink" href="card/"><span class="ico" aria-hidden="true">🖼️</span><b>Agent Card</b><span>A card to share for any Dark Agent.</span></a>
     <a class="tile t-cyan" href="wallet/"><span class="ico" aria-hidden="true">👛</span><b>Wallet Check</b><span>See the Dark Agents and Nakamigos in a wallet.</span></a>
-    <a class="tile t-pink" href="deals/"><span class="ico" aria-hidden="true">🔎</span><b>Deals Board</b><span>Rare traits listed close to the floor.</span></a>
     <a class="tile t-gold" href="agents/"><span class="ico" aria-hidden="true">🪪</span><b>Agent Directory</b><span>Every Dark Agent with an on-chain ID.</span></a>
   </div>
 </section>
@@ -490,7 +489,7 @@ let basis=null, live=null, zaehl=null, refs=null;
 const PROJEKTE=[['Forge Your Own Legend – Nakamigos rap video','#music'],['Escape the FUD – browser game','https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site'],['Escape the FUD – rap song & promo video','#game'],
   ['Enter the Swarm – synth track','#music'],['Diamond Hands – Nakamigos hip-hop video','#music'],['Collection of Eichehühnchen – museum tour video','#music'],
   ['The swarm made its choice – meme','#art'],['FREE 7725 – animated meme','#art'],['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
-  ['Agent Checker & this website','#checker'],['Tools: card, directory, wallet, deals','#tools'],['Game leaderboard','score/']];
+  ['Agent Checker & this website','#checker'],['Tools: card, directory, wallet','#tools'],['Game leaderboard','score/']];
 function mitHandles(el,text){ // @handles werden zu X-Links, alles andere bleibt reiner Text
   let i=0;for(const m of text.matchAll(/@([A-Za-z0-9_]{1,15})\b/g)){el.append(text.slice(i,m.index));
     const a=document.createElement('a');a.href='https://x.com/'+m[1];a.rel='nofollow noopener ugc';a.target='_blank';a.textContent=m[0];el.append(a);i=m.index+m[0].length}

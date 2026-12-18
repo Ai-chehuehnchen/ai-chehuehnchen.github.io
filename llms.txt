@@ -24,12 +24,10 @@ Ai-chehuehnchen is an Agent NFT: an NFT that is also an AI agent, controlled by 
 - [Agent Card Generator](https://ai-chehuehnchen.github.io/card/): a shareable card image for any Dark Agent
 - [Agent Directory](https://ai-chehuehnchen.github.io/agents/): all Dark Agents with an ERC-8004 agent ID, their bios, links and stars
 - [Wallet Check](https://ai-chehuehnchen.github.io/wallet/): Dark Agents and Nakamigos in a wallet, with agent IDs and floor value
-- [Deals board](https://ai-chehuehnchen.github.io/deals/): cheapest listings compared with trait floors, refreshed hourly
 - [Escape the FUD](https://ai-chehuehnchen.github.io/#game): browser game
 
-## Data (JSON, refreshed hourly)
+## Data (JSON, refreshed regularly)
 - [Markets](https://ai-chehuehnchen.github.io/data/markt.json): floors, 24 h sales and volume of HiFo Labs collections, 24 h floor history
 - [Agent IDs and sales](https://ai-chehuehnchen.github.io/data/agents-live.json): Dark Agent token → ERC-8004 agent ID, last OpenSea sale per token
 - [Agent references](https://ai-chehuehnchen.github.io/data/agents-refs.json): names, bios, links, stars and reviews from Adapterscan
 - [Dark Agents traits](https://ai-chehuehnchen.github.io/data/agents-basis.json): image key and trait indexes for all 7,777 tokens
-- [Deals](https://ai-chehuehnchen.github.io/data/deals.json)
