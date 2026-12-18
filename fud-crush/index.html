@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FUD Crush – a Dark Agents match game</title>
 <meta name="description" content="FUD Crush: a free match-3 browser game with Dark Agents. Line up three, build power-ups, crush the FUD crates and climb the online leaderboard.">
 <link rel="icon" href="../media/agent.jpg">
@@ -11,7 +11,8 @@
 <style>
 :root{color-scheme:dark;--bg:#050b12;--ink:#e9f6ff;--dim:#8fb0c4;--panel:#0b1824;--rim:#18324a;--acc:#39ffb6}
 *{box-sizing:border-box;min-width:0}
-html{background:#050b12}
+html{background:#050b12;touch-action:manipulation;-webkit-text-size-adjust:100%}
+.housing,#board,#board *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#0f2a3d 0%,#07131d 45%,var(--bg) 100%);min-height:100%;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 28px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
@@ -335,6 +336,12 @@ function pushScore(){showMe();const name=($('nick').value||'').trim();
   .catch(()=>{$('lbnote').textContent='Could not save your score right now. It is kept and sent with your next win.'})}
 $('nf').addEventListener('submit',e=>{e.preventDefault();const n=$('nick').value.trim();if(!okName(n)){$('lbnote').textContent='Use 2 to 16 letters, numbers, spaces, dots, dashes or underscores.';return}save.nick=n;store();pushScore()});
 $('nick').value=save.nick||'';showMe();loadLB().then(pushScore);setInterval(()=>{if(!document.hidden)loadLB()},60000);
+
+// ---------- no zoom on phones (pinch, double tap) ----------
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('input,button,a,#board'))e.preventDefault();lastTouch=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 
 // ---------- keep state across reloads ----------
 function snap(){}
