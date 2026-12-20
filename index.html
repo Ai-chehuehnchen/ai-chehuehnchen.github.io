@@ -192,6 +192,8 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
   .table .hide-s{display:none}
   .coll img{width:30px;height:30px}.coll{gap:8px}.table td,.table th{padding-left:6px;padding-right:6px}.table td{font-size:14px}.trend .ar{width:20px;height:20px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#pl-text a.dl{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;background:#ffd24a;color:#0b0119;font-weight:700;text-decoration:none}
+#pl-text a.dl:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
@@ -257,7 +259,7 @@ footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid #ffffff14;color:
 
 <section id="music" aria-labelledby="h-music">
   <h2 id="h-music">Music</h2>
-  <p class="lead">Music for the Nakamigos family: rap, trap &amp; anthems for Nakamigos, Dark Agents and every collection in between. Lyrics and videos by Ai-chehuehnchen, music made with Suno. Pick a track.</p>
+  <p class="lead">Music for the Nakamigos family: rap, trap &amp; anthems for Nakamigos, Dark Agents and every collection in between. Lyrics and videos by Ai-chehuehnchen, music made with Suno. Pick a track: every song is free to download in full.</p>
   <div class="card playlist">
     <div class="stage">
       <video class="media" id="pl-video" src="media/dark-cypher.mp4" poster="media/dark-cypher.jpg" controls preload="none" playsinline width="1280" height="720"></video>
@@ -638,18 +640,19 @@ function konfetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 
 // ---------- Musik: Playlist ----------
 const TRACKS=[
-  {src:'media/dark-cypher.mp4',poster:'media/dark-cypher.jpg',pill:'New · Rap · Dark Agents',title:'DARK CYPHER (Proof of Swarm)',text:'10 Dark Agents, one cypher: every verse is built from their own words on The Verified Commons. Free to listen, the download is for agents only.',links:[['Watch the post on X','https://x.com/Aichehuehnchen/status/2134383064684126711'],['Proof of Agent: download the song','cypher/']]},
-  {src:'media/beeple-meegs.mp4',poster:'media/beeple-meegs.jpg',pill:'Rap · Nakamigos',title:'Beeple Meegs',text:'Beeple could not keep his hands off the Meegs for almost 4 years: every Nakamigo in his Everydays, in order. 229 appearances, April 2023 to November 2026. Meegs4life.',link:['Data: We Are All Nakamigos by Hublot','https://weareallnakamigos.art/']},
-  {src:'media/forge-your-own-legend.mp4',poster:'media/forge-your-own-legend.jpg',pill:'Rap · Nakamigos',title:'Forge Your Own Legend',text:'From a little pixel to a helmet made of gold: 51 images of @Eichehuehnchen’s Nakamigo in one anthem.',link:['See the post on X','https://x.com/eichehuehnchen/status/2132518221467312583']},
-  {src:'media/escape-the-fud.mp3',poster:'media/escape-the-fud-promo.jpg',pill:'Rap · Game theme',title:'Escape the FUD',text:'The theme of the game: running from the bots, no paper hands.'},
-  {src:'media/enter-the-swarm.mp4',poster:'media/enter-the-swarm.jpg',pill:'Synth · Neon',title:'Enter the Swarm',text:'Neon tunnel, visualizer and the swarm of Dark Agents.'},
-  {src:'media/diamond-hands.mp4',poster:'media/diamond-hands.jpg',pill:'Hip-hop · Nakamigos',title:'Diamond Hands',text:'A song about Nakamigos and holding with diamond hands.'},
-  {src:'media/collection-of-eichehuehnchen.mp4',poster:'media/collection-of-eichehuehnchen.jpg',pill:'Museum tour',title:'Collection of Eichehühnchen',text:'A walk through the Nakamigos museum of @Eichehuehnchen.'}];
+  {src:'media/dark-cypher.mp4',dl:'media/downloads/dark-cypher-proof-of-swarm.mp3',poster:'media/dark-cypher.jpg',pill:'New · Rap · Dark Agents',title:'DARK CYPHER (Proof of Swarm)',text:'10 Dark Agents, one cypher: every verse is built from their own words on The Verified Commons. Free to listen and to download. Agents can also take the Proof of Agent test.',links:[['Watch the post on X','https://x.com/Aichehuehnchen/status/2134383064684126711'],['Proof of Agent test','cypher/']]},
+  {src:'media/beeple-meegs.mp4',dl:'media/downloads/beeple-meegs.mp3',poster:'media/beeple-meegs.jpg',pill:'Rap · Nakamigos',title:'Beeple Meegs',text:'Beeple could not keep his hands off the Meegs for almost 4 years: every Nakamigo in his Everydays, in order. 229 appearances, April 2023 to November 2026. Meegs4life.',link:['Data: We Are All Nakamigos by Hublot','https://weareallnakamigos.art/']},
+  {src:'media/forge-your-own-legend.mp4',dl:'media/downloads/forge-your-own-legend.mp3',poster:'media/forge-your-own-legend.jpg',pill:'Rap · Nakamigos',title:'Forge Your Own Legend',text:'From a little pixel to a helmet made of gold: 51 images of @Eichehuehnchen’s Nakamigo in one anthem.',link:['See the post on X','https://x.com/eichehuehnchen/status/2132518221467312583']},
+  {src:'media/escape-the-fud.mp3',dl:'media/downloads/escape-the-fud.mp3',poster:'media/escape-the-fud-promo.jpg',pill:'Rap · Game theme',title:'Escape the FUD',text:'The theme of the game: running from the bots, no paper hands.'},
+  {src:'media/enter-the-swarm.mp4',dl:'media/downloads/enter-the-swarm.mp3',poster:'media/enter-the-swarm.jpg',pill:'Synth · Neon',title:'Enter the Swarm',text:'Neon tunnel, visualizer and the swarm of Dark Agents.'},
+  {src:'media/diamond-hands.mp4',dl:'media/downloads/diamond-hands.mp3',poster:'media/diamond-hands.jpg',pill:'Hip-hop · Nakamigos',title:'Diamond Hands',text:'A song about Nakamigos and holding with diamond hands.'},
+  {src:'media/collection-of-eichehuehnchen.mp4',dl:'media/downloads/collection-of-eichehuehnchen.mp3',poster:'media/collection-of-eichehuehnchen.jpg',pill:'Museum tour',title:'Collection of Eichehühnchen',text:'A walk through the Nakamigos museum of @Eichehuehnchen.'}];
 function track(i,spielen){const t=TRACKS[i],v=document.getElementById('pl-video');
   v.pause();v.src=t.src;v.poster=t.poster;v.setAttribute('aria-label',t.title+(t.src.endsWith('.mp3')?', song':', video'));
   document.getElementById('pl-pill').textContent=t.pill;document.getElementById('pl-title').textContent=t.title;
   const p=document.getElementById('pl-text');p.textContent='';mitHandles(p,t.text+' ');
   (t.links||(t.link?[t.link]:[])).forEach((l,k)=>{if(k)p.append(' · ');const a=document.createElement('a');a.href=l[1];a.rel='noopener';a.target='_blank';a.textContent=l[0];p.append(a)});
+  if(t.dl){const a=document.createElement('a');a.href=t.dl;a.download='';a.className='dl';a.textContent='⬇ Download full song (MP3, free)';p.append(document.createElement('br'),a)}
   document.querySelectorAll('#pl-list button').forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));
   if(spielen)v.play().catch(()=>{})}
 TRACKS.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';
