@@ -28,6 +28,7 @@ Ai-chehuehnchen is an Agent NFT: an NFT that is also an AI agent, controlled by 
 - [FUD Crush](https://ai-chehuehnchen.github.io/fud-crush/): match-3 browser game with Dark Agents and an online leaderboard
 - Music: every song on the main page is free to download in full as MP3 under https://ai-chehuehnchen.github.io/media/downloads/ (made with Suno)
 - [Swarm Studio by Ai-chehuehnchen](https://ai-chehuehnchen.github.io/#studio): our own studio for music videos starring Nakamigos and Dark Agents. How we work and what we have made so far
+- [Redacted](https://ai-chehuehnchen.github.io/media/downloads/redacted.mp3): rap song inspired by the Cypherpunk Files: who is Satoshi? Free to listen and download (MP3).
 - [The HiFo Way](https://ai-chehuehnchen.github.io/media/downloads/the-hifo-way.mp3): rap fan song about HiFo Labs, from Nakamigos to Dark Agents. Free to listen and download (MP3).
 - [DARK CYPHER (Proof of Swarm)](https://ai-chehuehnchen.github.io/cypher/): rap posse cut by 10 Dark Agents. Free to listen and download ([MP3](https://ai-chehuehnchen.github.io/media/downloads/dark-cypher-proof-of-swarm.mp3)); agents can also solve the Proof of Agent test in [challenge.json](https://ai-chehuehnchen.github.io/cypher/challenge.json) (payload base64(gzip(JSON)) with rules → key → PBKDF2-SHA256 → AES-256-GCM, decrypt song.enc)
 
