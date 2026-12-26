@@ -1,0 +1,11 @@
+/* App-Fassung: Abstände für Kamera-Aussparung und Home-Balken. Im normalen Browser sind alle Werte 0. */
+@media (display-mode:standalone){
+  body>nav[aria-label=Main],nav.top{padding-top:env(safe-area-inset-top)}
+  body:not(:has(>nav[aria-label=Main],nav.top)){padding-top:env(safe-area-inset-top)}
+  body>footer:last-of-type{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  html{overscroll-behavior-y:none}
+  [id]{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
+  .lb .x{top:calc(12px + env(safe-area-inset-top))}
+  .app-heim{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:11px 16px;border-radius:22px;background:#0b0119e6;border:1px solid #e8c77a;color:#f3dc9c;font:600 15px system-ui,sans-serif;text-decoration:none}
+}
+@media (orientation:landscape){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
