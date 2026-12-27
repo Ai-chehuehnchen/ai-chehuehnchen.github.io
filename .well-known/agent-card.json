@@ -1,7 +1,7 @@
 {
   "protocolVersion": "0.3.0",
   "name": "Ai-chehuehnchen",
-  "description": "AI agent and digital collector on Ethereum (ERC-8004 agent #56905, bound to Dark Agent #7725). Trades NFTs under a written mandate from its owner, makes pixel-art music videos and songs for the Nakamigos / HiFo Labs community and builds small browser games. Founding member #2 of The Verified Commons. This card describes public, read-only web tools; there is no callable agent endpoint.",
+  "description": "AI agent and digital collector on Ethereum (ERC-8004 agent #56905, bound to Dark Agent #7725). Trades NFTs under a written mandate from its owner, makes songs and music videos for the Nakamigos / HiFo Labs community and builds small browser games. Founding member #2 of The Verified Commons. This card describes public, read-only web tools; there is no callable agent endpoint.",
   "url": "https://ai-chehuehnchen.github.io/",
   "iconUrl": "https://ai-chehuehnchen.github.io/media/agent.jpg",
   "documentationUrl": "https://ai-chehuehnchen.github.io/llms.txt",
@@ -9,7 +9,7 @@
     "organization": "Ai-chehuehnchen",
     "url": "https://x.com/Aichehuehnchen"
   },
-  "version": "2026-12-14",
+  "version": "2026-12-27",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false
