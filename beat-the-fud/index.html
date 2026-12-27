@@ -305,9 +305,9 @@ function menueText(){$('lp').replaceChildren(...LEVEL.map((_,i)=>Object.assign(d
 function sicher(b,frage,tun){if(b.dataset.f){clearTimeout(+b.dataset.f);delete b.dataset.f;b.textContent=b.dataset.t;return tun()}b.dataset.t=b.textContent;b.textContent=frage;b.dataset.f=setTimeout(()=>{delete b.dataset.f;b.textContent=b.dataset.t},3000)}
 const zurueckF=b=>{if(b.dataset.f){clearTimeout(+b.dataset.f);delete b.dataset.f}};
 function losText(){zurueckF($('los'));$('los').textContent=!offen(lv)?'LOCKED':(kommt()&&lv?'CONTINUE RUN':lv===0?(LAUF.lv?'NEW RUN':'RUN'):lv===6?'BONUS LEVEL':'PRACTICE')+(roh?'':' (NO SOUND)');$('los').disabled=!fertig||!offen(lv)}
-async function start(){const m=lv;if(!offen(m)||modus==='menue'&&!await lies()||m!==lv||laedt)return;const k=[$('los'),$('neu')],alt=k.map(b=>b.textContent);k.forEach(b=>{b.disabled=true;if(!buf)b.textContent='LOADING'});await bereit();if(m!==lv||laedt){k[1].disabled=false;k[1].textContent=alt[1];return}k.forEach((b,i)=>{b.disabled=false;b.textContent=alt[i]});uebung=!kommt()&&lv!==0;basis=kommt()?LAUF.p:0;if(!uebung){if(!basis&&AKT)einreichen(AKT);merkLauf(0,0)}neu();for(const d of L.D)hausBild(d,B-d.y);uhr=-.1;modus='lauf';zeig(null);spiele();letzte=performance.now()}
+async function start(){const m=lv;if(!offen(m)||modus==='menue'&&!await lies()||m!==lv||laedt)return;abgeben();const k=[$('los'),$('neu')],alt=k.map(b=>b.textContent);k.forEach(b=>{b.disabled=true;if(!buf)b.textContent='LOADING'});await bereit();if(m!==lv||laedt){k[1].disabled=false;k[1].textContent=alt[1];return}k.forEach((b,i)=>{b.disabled=false;b.textContent=alt[i]});uebung=!kommt()&&lv!==0;basis=kommt()?LAUF.p:0;if(!uebung){if(!basis&&AKT)einreichen(AKT);merkLauf(0,0)}neu();for(const d of L.D)hausBild(d,B-d.y);uhr=-.1;modus='lauf';zeig(null);spiele();letzte=performance.now()}
 async function weiterspielen(){const n=!uebung&&lv===5&&S.aus===2?6:LAUF.lv;if(n!==lv){const b=$('neu');b.disabled=true;b.textContent='LOADING';await setze(n);b.disabled=false}start()}
-async function menue(){if(qu)try{qu.stop()}catch{}modus='menue';neu();uhr=0;zeig('menue');if(!uebung&&lv!==LAUF.lv)await setze(LAUF.lv);else{menueText();losText()}}
+async function menue(){abgeben();if(qu)try{qu.stop()}catch{}modus='menue';neu();uhr=0;zeig('menue');if(!uebung&&lv!==LAUF.lv)await setze(LAUF.lv);else{menueText();losText()}}
 let endeAb=0;
 function schluss(){modus='ende';endeAb=performance.now();const klar=S.aus===2,neuB=S.punkte>PUNKTE[lv];let rekord=false;if(!uebung){summe=basis+S.punkte;if(klar)merkLauf(lv<5?summe:0,lv<5?lv+1:0);if(summe>REK.p){REK={p:summe,lv:fertigeLevel(),wer:figurName()};rekord=true;try{localStorage.setItem('bf_rekord',JSON.stringify(REK))}catch{}}}if(neuB)PUNKTE[lv]=S.punkte;if(klar&&lv<6)FREI=Math.max(FREI,lv+1);try{localStorage.setItem('bf_punkte',JSON.stringify(PUNKTE));localStorage.setItem('bf_frei',FREI)}catch{}
  if(klar&&lv<6&&!TOENE[lv+1])ton(lv+1).then(q=>TOENE[lv+1]??=q).catch(()=>{});const m=lv;
@@ -355,16 +355,21 @@ async function senden(){if(sendet)return sendet;return sendet=(async()=>{await 0
    WARTE.shift();merkS('bf_warte',WARTE.length?WARTE:null)}return true}catch{return false}finally{sendet=false}})()}
 addEventListener('online',()=>senden());
 const platzVon=(z,q)=>z.findIndex(p=>p.player_id===q.player_id&&p.score===q.score&&p.runner===q.runner)+1;
+// Ohne Namen wartet der Eintrag, bis der Name da ist (Inhaber 2026-12-27). Spätestens beim nächsten Lauf, im Menü, nach 45 Sekunden ohne Eingabe oder beim nächsten Besuch wird er trotzdem eingetragen
+let OFFEN=null,offenUhr=0;function abgeben(){clearTimeout(offenUhr);const q=OFFEN;OFFEN=null;return q?einreichen(q):Promise.resolve(true)}
+function warten(){clearTimeout(offenUhr);offenUhr=setTimeout(()=>{if(!OFFEN)return;if(document.hidden||document.activeElement===$('nick')||$('nick').value.trim())return warten();fertigMelden(OFFEN)},45000)}
 async function melden(vorbei){const n=$('lbn'),f=$('nf');n.hidden=uebung;f.hidden=true;if(uebung)return;if(!vorbei){merkAkt(zeile());n.textContent='Saved when your run ends.';return}
  const q=LETZT=zeile();if(!(q.score>0)){merkAkt(null);n.textContent='No points, no entry. Try again!';return}
- f.hidden=okName(nick);$('nick').value='';n.textContent='Adding your run to the leaderboard …';const ok=await einreichen(q);if(LETZT!==q||modus!=='ende')return;
+ f.hidden=okName(nick);$('nick').value='';if(!f.hidden){merkAkt(q);OFFEN=q;n.textContent='Enter your name for the leaderboard.';return warten()}
+ return fertigMelden(q)}
+async function fertigMelden(q){const n=$('lbn'),f=$('nf');if(OFFEN===q){OFFEN=null;clearTimeout(offenUhr)}n.textContent='Adding your run to the leaderboard …';const ok=await einreichen(q);if(LETZT!==q||modus!=='ende')return;
  const satz=t=>n.textContent=t+(f.hidden?'':'\nName for your next run?');if(!ok)return satz('No connection. Your run is sent later.');satz(`Saved as ${q.name}.`);
  try{const z=await holen(),i=platzVon(z,q);RANG=z.findIndex(p=>p.player_id===ich)+1;if(i&&LETZT===q&&modus==='ende')satz(`Rank #${i} · ${q.name}`)}catch{}}
 // Vorschau (nicht auf der Website): nur die eigenen Läufe, nur auf diesem Gerät
 let RANG=0;const PROBE='bf_vorschau';
 async function holen(){if(!ONLINE){try{const q=JSON.parse(localStorage.getItem(PROBE)||'null');return Array.isArray(q)?q:q?[q]:[]}catch{return[]}}
- const r=await fetch(SB+'?select=player_id,name,score,runner,levels&order=score.desc,id.asc&limit=1000',{headers:{apikey:KEY}});if(!r.ok)throw 0;return r.json()}
-$('nf').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');if(!okName(n)){$('lbn').textContent='Use 2 to 16 letters, numbers, spaces, dots or dashes.';return}nick=n;try{localStorage.setItem('bf_nick',n)}catch{}$('nick').blur();$('nf').hidden=true;$('lbn').textContent=`Your next runs are saved as ${n}.`};
+ const r=await fetch(SB+'?select=player_id,name,score,runner,levels&order=score.desc,id.asc&limit=1000',{headers:{apikey:KEY}});if(!r.ok)throw 0;const z=await r.json();return OFFEN?[...z,OFFEN].sort((x,y)=>y.score-x.score):z}   // der wartende Lauf ist für den Spieler schon zu sehen
+$('nf').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');if(!okName(n)){$('lbn').textContent='Use 2 to 16 letters, numbers, spaces, dots or dashes.';return}nick=n;try{localStorage.setItem('bf_nick',n)}catch{}$('nick').blur();$('nf').hidden=true;if(OFFEN){OFFEN.name=n;fertigMelden(OFFEN)}else $('lbn').textContent=`Your next runs are saved as ${n}.`};
 let zurueck='menue';
 const KOPF={};const kopfbild=i=>{if(!KOPF[i]){const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(IM.z,8*192+60,i*168+30,64,64,0,0,72,72);KOPF[i]=c.toDataURL()}return KOPF[i]};
 async function rang(){zurueck=modus==='ende'?'ende':'menue';const l=$('liste'),pl=$('platz'),satz=t=>{const p=document.createElement('p');p.textContent=t;l.replaceChildren(p)};zeig('top');pl.hidden=true;satz('Loading …');
