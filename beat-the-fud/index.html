@@ -285,10 +285,10 @@ try{LAUF=ganz(JSON.parse(localStorage.getItem('bf_lauf')||'{}'),5);REK=ganz(JSON
 const merkLauf=(p,l)=>{LAUF={p,lv:l};try{localStorage.setItem('bf_lauf',JSON.stringify(LAUF))}catch{}};
 const stand=()=>uebung?S.punkte:modus==='ende'?summe:basis+S.punkte,fertigeLevel=()=>S.aus===2?lv+1:lv;
 let kopf=0;
-async function ton(n=lv){const r=await fetch(LEVEL[n].datei);if(!r.ok)throw Error('song');return r.arrayBuffer()}
+async function ton(n){const r=await fetch(LEVEL[n].datei);if(!r.ok)throw Error('song');return r.arrayBuffer()}
 const zahl=n=>n.toLocaleString('en-US'),offen=n=>ALLES||n<=FREI;
-let roh;const TOENE={};
-async function bereit(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(o=>setTimeout(o,800))]);if(!buf&&roh){buf=await ac.decodeAudioData(roh.slice(0)).catch(()=>null);if(buf&&buf.duration>LV.dauer+.045)kopf=1105/44100;else kopf=0}}
+let roh,laedt=false;const TOENE={};   // roh und buf gehören immer zum gewählten Level lv: nach jedem Warten prüfen, ob lv noch stimmt
+async function bereit(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(o=>setTimeout(o,800))]);if(!buf&&roh){const m=lv,q=await ac.decodeAudioData(roh.slice(0)).catch(()=>null);if(m!==lv)return;buf=q;if(buf&&buf.duration>LV.dauer+.045)kopf=1105/44100;else kopf=0}}
 function spiele(){if(qu)try{qu.stop()}catch{}if(!buf)return;qu=ac.createBufferSource();qu.buffer=buf;const g=ac.createGain();g.gain.value=.9;qu.connect(g).connect(ac.destination);startAt=ac.currentTime+.08;qu.start(startAt,kopf)}
 const verzug=()=>(ac.outputLatency||ac.baseLatency||0)+sync/1000;   // sync: früher im Sound Check eingestellter Abgleich gilt weiter
 const tonzeit=()=>buf&&ac.state==='running'?ac.currentTime-startAt-verzug():null;
@@ -298,14 +298,14 @@ const zeig=n=>{for(const i of['menue','ende','pause','top','karte'])$(i).classLi
 const kamera=n=>{let k=1;if(n==='menue'&&HOCH){const o=$('tafel').getBoundingClientRect().top-5;k=Math.max(1,Math.min(1.5,(innerHeight-o)/(innerHeight*(1-B/H))))}cv.style.transformOrigin='0 100%';cv.style.transform=k>1?`scale(${k})`:''};
 // Level wechseln: Strecke, Welt und Song
 async function setze(n,erst){lv=Math.max(0,Math.min(LEVEL.length-1,n));LV=LEVEL[lv];BEATS=LV.beats;TRACK=LV.strecke;KAP=LV.kap;HERZ=LV.herz;$('lname').replaceChildren(Object.assign(document.createElement('small'),{textContent:lv<6?`LEVEL ${lv+1} / 6`:'BONUS'}),LV.name);menueText();$('lsong').textContent='Song: '+LV.song;$('lz').disabled=lv===0;$('lv').disabled=lv===LEVEL.length-1;neu();if(erst)return;
- groesse();$('los').disabled=true;$('los').textContent='LOADING';const m=lv;buf=null;try{roh=TOENE[m]||=await ton()}catch{roh=null}if(m!==lv)return;losText()}
+ groesse();$('los').disabled=true;$('los').textContent='LOADING';const m=lv;buf=roh=null;laedt=true;let q=null;try{q=TOENE[m]||=await ton(m)}catch{}if(m!==lv)return;roh=q;laedt=false;losText()}
 const kommt=()=>lv===LAUF.lv;   // hier geht der Lauf weiter (oder beginnt)
 function menueText(){$('lp').replaceChildren(...LEVEL.map((_,i)=>Object.assign(document.createElement('i'),{className:i===lv?'j':i<FREI?'f':''})));$('lbest').textContent=(!offen(lv)?`Clear level ${lv} to unlock`:kommt()&&lv?`Your run: ${zahl(LAUF.p)} points`:lv===0?(REK.p?`Best run ${zahl(REK.p)}`:'One run, six levels'):`Practice${PUNKTE[lv]?` · Best ${zahl(PUNKTE[lv])}`:', no points'}`)+(LAUF.lv&&!kommt()?`\nYour run waits at level ${LAUF.lv+1}`:'')}
 // Ein Tipp zu viel darf keinen Lauf kosten: erst der zweite Tipp binnen drei Sekunden gilt
 function sicher(b,frage,tun){if(b.dataset.f){clearTimeout(+b.dataset.f);delete b.dataset.f;b.textContent=b.dataset.t;return tun()}b.dataset.t=b.textContent;b.textContent=frage;b.dataset.f=setTimeout(()=>{delete b.dataset.f;b.textContent=b.dataset.t},3000)}
 const zurueckF=b=>{if(b.dataset.f){clearTimeout(+b.dataset.f);delete b.dataset.f}};
 function losText(){zurueckF($('los'));$('los').textContent=!offen(lv)?'LOCKED':(kommt()&&lv?'CONTINUE RUN':lv===0?(LAUF.lv?'NEW RUN':'RUN'):lv===6?'BONUS LEVEL':'PRACTICE')+(roh?'':' (NO SOUND)');$('los').disabled=!fertig||!offen(lv)}
-async function start(){if(!offen(lv)||modus==='menue'&&!await lies())return;const k=[$('los'),$('neu')],alt=k.map(b=>b.textContent);k.forEach(b=>{b.disabled=true;if(!buf)b.textContent='LOADING'});await bereit();k.forEach((b,i)=>{b.disabled=false;b.textContent=alt[i]});uebung=!kommt()&&lv!==0;basis=kommt()?LAUF.p:0;if(!uebung){if(!basis&&AKT)einreichen(AKT);merkLauf(0,0)}neu();for(const d of L.D)hausBild(d,B-d.y);uhr=-.1;modus='lauf';zeig(null);spiele();letzte=performance.now()}
+async function start(){const m=lv;if(!offen(m)||modus==='menue'&&!await lies()||m!==lv||laedt)return;const k=[$('los'),$('neu')],alt=k.map(b=>b.textContent);k.forEach(b=>{b.disabled=true;if(!buf)b.textContent='LOADING'});await bereit();if(m!==lv||laedt){k[1].disabled=false;k[1].textContent=alt[1];return}k.forEach((b,i)=>{b.disabled=false;b.textContent=alt[i]});uebung=!kommt()&&lv!==0;basis=kommt()?LAUF.p:0;if(!uebung){if(!basis&&AKT)einreichen(AKT);merkLauf(0,0)}neu();for(const d of L.D)hausBild(d,B-d.y);uhr=-.1;modus='lauf';zeig(null);spiele();letzte=performance.now()}
 async function weiterspielen(){const n=!uebung&&lv===5&&S.aus===2?6:LAUF.lv;if(n!==lv){const b=$('neu');b.disabled=true;b.textContent='LOADING';await setze(n);b.disabled=false}start()}
 async function menue(){if(qu)try{qu.stop()}catch{}modus='menue';neu();uhr=0;zeig('menue');if(!uebung&&lv!==LAUF.lv)await setze(LAUF.lv);else{menueText();losText()}}
 let endeAb=0;
@@ -410,6 +410,6 @@ let r0;(async()=>{let l0=LAUF.lv;if(LOKAL&&!location.search.includes('echt'))try
  await setze(l0,1);const p=document.createElement('div');p.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.append(p);OBEN=p.offsetHeight;p.remove();
  try{wahl=0;try{const n=nummer(localStorage.getItem('bf_migo'));if(n!==null){$('mn').value=n;if(!await migo(n,1)){wahl=0;$('mn').value=''}}}catch{wahl=0}[r0,IM.z,IM.c,IM.a,IM.f,IM.k,IM.g]=await Promise.all([wahl===6?IM.r[6]:lade('r'+wahl+'.webp'),lade('tanz.webp'),lade('cloaks.webp'),lade('agents.webp'),lade('files.webp'),lade('fuku.webp'),lade('agentg.webp'),document.fonts.load('8px P')])}catch(e){$('los').textContent='RELOAD PAGE';return}
  {const c=document.createElement('canvas'),g=c.getContext('2d');c.width=IM.c.width;c.height=IM.c.height;g.drawImage(IM.c,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=FERN;g.fillRect(0,0,c.width,c.height);IM.c=c}
- IM.r[wahl]=r0;zeigWahl();groesse();for(const i of['mb','mn','mo'])$(i).disabled=false;requestAnimationFrame(bildlauf);try{roh=TOENE[lv]=await ton()}catch{}fertig=true;losText();if(AKT&&!LAUF.lv)einreichen(AKT);else senden()})();
+ IM.r[wahl]=r0;zeigWahl();groesse();for(const i of['mb','mn','mo'])$(i).disabled=false;requestAnimationFrame(bildlauf);{const m=lv;let q=null;try{q=TOENE[m]||=await ton(m)}catch{}if(m===lv&&!laedt)roh=q}fertig=true;if(!laedt)losText();if(AKT&&!LAUF.lv)einreichen(AKT);else senden()})();
 if(LOKAL)window.T={migo,get wahl(){return wahl},get mnr(){return mnr},get S(){return S},get L(){return L},laeufer,zeig,schluss,get modus(){return modus},neu,schritt,druck,los,zeichne,setze,start,get lv(){return lv},get PUNKTE(){return PUNKTE},get FREI(){return FREI},get LAUF(){return LAUF},get REK(){return REK},probe(p,u=false){basis=p;uebung=u},get BEATS(){return BEATS},V,set wahl(v){wahl=v},set modus(v){modus=v}};
 </script></body></html>
