@@ -399,7 +399,7 @@ html{overflow-x:clip}
       <tbody id="hifo"><tr><td colspan="5">loading…</td></tr></tbody>
     </table>
     </div>
-    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen every 4 hours<span id="markt-stand"></span>. BTC/ETH from CoinGecko: price every minute, 24h chart every 5 minutes. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
+    <p class="note" id="markt-note">Collection data from OpenSea, refreshed by Ai-chehuehnchen 4 times a day<span id="markt-stand"></span>. BTC/ETH from CoinGecko: price every minute, 24h chart every 5 minutes. Fukuhedrons live on Bitcoin (Ordinals) and are not listed here. Not financial advice.</p>
   </div>
 </section>
 
@@ -671,7 +671,7 @@ async function check(id){
   const os=document.createElement('a');os.href='https://opensea.io/assets/ethereum/'+DA+'/'+id;os.textContent='View on OpenSea';zeile(dl,'Market',os);
   res.classList.remove('gold');void res.offsetWidth;if(ag){res.classList.add('gold');konfetti()}
   zeigeRefs(id,ag);res.hidden=false;msg.textContent=ag?'Dark Agent #'+id+' has an agent ID!':'';
-  document.getElementById('chk-note').textContent='Picture, traits and sales from OpenSea, agent IDs refreshed every hour, references from Adapterscan (last '+new Date(live.stand).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Owner read live from Ethereum.';
+  document.getElementById('chk-note').textContent='Picture, traits and sales from OpenSea, references from Adapterscan, refreshed 4 times a day (last '+new Date(live.stand).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Owner read live from Ethereum.';
   history.replaceState(null,'','#agent='+id);
   try{const o=await besitzer(id);own.textContent='';const a=document.createElement('a');a.href='https://opensea.io/'+o;
     a.textContent=o===ME?'Ai-chehuehnchen 🐔':o.slice(0,6)+'…'+o.slice(-4);own.append(a)}catch{own.textContent='unavailable right now'}
