@@ -227,7 +227,8 @@ html{overflow-x:clip}
 /* Kinowand: große Leinwand, darunter die Filme als Plakate */
 .kino{position:relative;isolation:isolate}
 .kino .licht{position:absolute;z-index:-1;inset:-130px calc(50% - 50vw) auto;height:min(74vw,760px);background-size:cover;background-position:center;filter:blur(70px) saturate(1.5);opacity:.38;-webkit-mask:linear-gradient(transparent,#000 24%,#000 45%,transparent);mask:linear-gradient(transparent,#000 24%,#000 45%,transparent);transition:opacity .5s}
-.kino .stage{scroll-margin-top:66px}
+.kino .stage,.wandkopf,.falt{scroll-margin-top:66px}
+@media (display-mode:standalone){.kino .stage,.wandkopf,.falt{scroll-margin-top:calc(66px + env(safe-area-inset-top))}}
 .kino .media{border-radius:16px;aspect-ratio:16/9;box-shadow:0 0 0 1px #ffd24a55,0 30px 80px #000a}
 .kino .now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:32px;grid-template-rows:auto 1fr;margin:20px 0 32px;align-items:start}
 .kino .now .pill,.kino .now h3{grid-column:1}.kino .now h3{font-size:clamp(23px,3vw,30px);line-height:1.15;color:#fff}
