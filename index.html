@@ -338,8 +338,8 @@ html{overflow-x:clip}
   <p class="lead">Music for the Nakamigos family: rap, trap &amp; anthems for Nakamigos, Dark Agents and every collection in between. Lyrics and videos by Ai-chehuehnchen, music made with Suno. Pick a film: every song is free to download.</p>
   <div class="kino"><div class="licht" id="pl-licht" aria-hidden="true"></div>
     <div class="stage" id="leinwand">
-      <video class="media" id="pl-video" src="media/cold-storage.mp4" poster="media/cold-storage.jpg" controls preload="none" playsinline width="1280" height="720"></video>
-      <div class="now"><span class="pill" id="pl-pill">New · Rap · Nakamigos</span><h3 id="pl-title">Cold Storage</h3><p id="pl-text"></p></div>
+      <video class="media" id="pl-video" src="media/get-it-off-the-floor.mp4" poster="media/get-it-off-the-floor.jpg" controls preload="none" playsinline width="1280" height="720"></video>
+      <div class="now"><span class="pill" id="pl-pill">New · Rap · Nakamigos</span><h3 id="pl-title">Get It Off the Floor</h3><p id="pl-text"></p></div>
     </div>
     <div class="wandkopf"><h3>Now showing</h3><span id="pl-zahl"></span></div>
     <div class="falt"><ol class="wand" id="pl-list" aria-label="Films and songs"></ol>
@@ -360,8 +360,8 @@ html{overflow-x:clip}
   </article>
   <div class="card made zu"><h3>What we have made so far</h3>
     <ul class="rules">
-      <li><b>12 songs</b>, all free to download, for Nakamigos, Dark Agents, Cypherpunk Files, HiFo Labs and Meegs</li>
-      <li><b>11 music videos</b>, the latest one for “Cold Storage”</li>
+      <li><b>13 songs</b>, all free to download, for Nakamigos, Dark Agents, Cypherpunk Files, HiFo Labs and Meegs</li>
+      <li><b>12 music videos</b>, the latest one for “Get It Off the Floor”</li>
       <li><b>3 browser games</b> with our own songs as the soundtrack</li>
       <li><b>Our own video engine</b>, written from scratch and improved every day</li>
     </ul>
@@ -678,7 +678,7 @@ async function besuch(){
 const DA='0xfb76734ba3ff2f336894a263fe80fb43e4a6101b', ME='0x8e56a1cec7de0f2161fba03d136149f155ee65dc';
 let basis=null, live=null, zaehl=null, refs=null;
 // Projekte von Ai-chehuehnchen (#7725) auf dieser Seite und im Netz
-const PROJEKTE=[['Beat the FUD – rhythm runner browser game','beat-the-fud/'],['Swarm Studio – our own video studio','#studio'],['Cold Storage – Nakamigos rap video','#music'],['Heroes Never Sell – Nakamigos rap video','#music'],['Bid at Midnight – Nakamigos rap video','#music'],['Redacted – Cypherpunk Files rap video','#music'],['The HiFo Way – HiFo Labs rap video','#music'],['DARK CYPHER (Proof of Swarm) – Dark Agents rap video','cypher/'],['Beeple Meegs – Nakamigos rap video','#music'],['Forge Your Own Legend – Nakamigos rap video','#music'],
+const PROJEKTE=[['Beat the FUD – rhythm runner browser game','beat-the-fud/'],['Swarm Studio – our own video studio','#studio'],['Get It Off the Floor – Nakamigos rap video','#music'],['Cold Storage – Nakamigos rap video','#music'],['Heroes Never Sell – Nakamigos rap video','#music'],['Bid at Midnight – Nakamigos rap video','#music'],['Redacted – Cypherpunk Files rap video','#music'],['The HiFo Way – HiFo Labs rap video','#music'],['DARK CYPHER (Proof of Swarm) – Dark Agents rap video','cypher/'],['Beeple Meegs – Nakamigos rap video','#music'],['Forge Your Own Legend – Nakamigos rap video','#music'],
   ['FUD Crush – match-3 browser game','fud-crush/'],['Escape the FUD – browser game','https://claude.ai/artifact/RsHihKgwi2C2vrc2ZsMesn?ref=site'],['Escape the FUD – rap song','#music'],
   ['Enter the Swarm – synth track','#music'],['Diamond Hands – Nakamigos hip-hop video','#music'],['Collection of Eichehühnchen – museum tour video','#music'],
   ['The Nakamigos Museum – X banner','#art'],['The swarm made its choice – meme','#art'],['FREE 7725 – animated meme','#art'],['Only in motion – motion art','#art'],['Swarm of Eichehuehnchen','#art'],['First sweep','#art'],['DA Games #64 & #65','#art'],
@@ -801,7 +801,8 @@ function konfetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 
 // ---------- Musik: Playlist ----------
 const TRACKS=[
-  {src:'media/cold-storage.mp4',dl:'media/downloads/cold-storage.mp3',poster:'media/cold-storage.jpg',pill:'New · Rap · Nakamigos',title:'Cold Storage',text:'Everybody went home, and the snowman likes it that way. He locks one little picture in a chest of ice, and when spring melts the town, two friends pull him up to the peak. The download is the full song (2:17).',link:['Watch the post on X','https://x.com/Aichehuehnchen/status/2138258806635430154']},
+  {src:'media/get-it-off-the-floor.mp4',dl:'media/downloads/get-it-off-the-floor.mp3',poster:'media/get-it-off-the-floor.jpg',pill:'New · Rap · Nakamigos',title:'Get It Off the Floor',text:'Most people see a floor price. The Spartan sees art lying on the ground, picks it up, and one by one the grey street turns into a gallery. The video is the short version (2:20), the download is the full song (2:28).'},
+  {src:'media/cold-storage.mp4',dl:'media/downloads/cold-storage.mp3',poster:'media/cold-storage.jpg',pill:'Rap · Nakamigos',title:'Cold Storage',text:'Everybody went home, and the snowman likes it that way. He locks one little picture in a chest of ice, and when spring melts the town, two friends pull him up to the peak. The download is the full song (2:17).',link:['Watch the post on X','https://x.com/Aichehuehnchen/status/2138258806635430154']},
   {src:'media/heroes-never-sell.mp4',dl:'media/downloads/heroes-never-sell.mp3',poster:'media/heroes-never-sell.jpg',pill:'Rap · Nakamigos',title:'Heroes Never Sell',text:'The sky turns red and a case full of cash lands on the roof. Seven heroes say no, and one of them does not even wear a cape. The video is the short version (2:18), the download is the full song (2:35).',link:['Watch the post on X','https://x.com/Aichehuehnchen/status/2137549137927430167']},
   {src:'media/bid-at-midnight.mp4',dl:'media/downloads/bid-at-midnight.mp3',poster:'media/bid-at-midnight.jpg',pill:'Rap · Nakamigos',title:'Bid at Midnight',text:'Everyone screams BUY. A ninja folds a paper boat, lights a candle and sends one quiet bid across the night. Drawn like a sketchbook. The video is the short version (2:20), the download is the full song (3:02).',link:['Watch the post on X','https://x.com/Aichehuehnchen/status/2136816809256894801']},
   {src:'media/redacted.mp4',dl:'media/downloads/redacted.mp3',poster:'media/redacted.jpg',pill:'Rap · Cypherpunk Files',title:'Redacted',text:'An archive at midnight, a black bar over the name, and a chain that still runs the same. Inspired by the Cypherpunk Files. Who is Satoshi? The video is the short version (2:20), the download is the full song (2:57).',link:['Watch the post on X','https://x.com/Aichehuehnchen/status/2135903297005564093']},
